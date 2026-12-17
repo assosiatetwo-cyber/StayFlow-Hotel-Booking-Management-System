@@ -1,0 +1,13 @@
+using StayFlow.Domain.Entities;
+
+namespace StayFlow.Application.Abstractions.Persistence;
+
+public interface IBookingRepository
+{
+    /// <summary>
+    /// Persists the booking only if no active reservation overlaps its room and stay dates.
+    /// The implementation must enforce this atomically in the database.
+    /// </summary>
+    /// <returns>False when another active booking already occupies the room for any night.</returns>
+    Task<bool> TryAddIfAvailableAsync(Booking booking, CancellationToken cancellationToken);
+}
