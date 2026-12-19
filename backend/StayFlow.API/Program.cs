@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using StayFlow.API.Authentication;
 using StayFlow.API.Middleware;
 using StayFlow.Application.Bookings;
+using StayFlow.Application.Dashboard;
 using StayFlow.Application.Hotels;
 using StayFlow.Application.Rooms;
 using StayFlow.Infrastructure;
@@ -25,6 +26,7 @@ builder.Services.AddScoped<IValidator<BookingSearchCriteria>, BookingSearchCrite
 builder.Services.AddScoped<CreateBookingUseCase>();
 builder.Services.AddScoped<GetBookingByIdUseCase>();
 builder.Services.AddScoped<BookingManagementUseCase>();
+builder.Services.AddScoped<DashboardSummaryUseCase>();
 builder.Services.AddScoped<HotelManagementUseCase>();
 builder.Services.AddScoped<RoomManagementUseCase>();
 builder.Services.AddScoped<IValidator<RoomSearchCriteria>, RoomSearchCriteriaValidator>();

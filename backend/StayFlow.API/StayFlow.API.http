@@ -27,6 +27,13 @@ Content-Type: application/json
 
 @managerToken = {{loginManager.response.body.$.accessToken}}
 
+### Get dashboard summary (Manager or Admin)
+GET {{StayFlowApiHostAddress}}/api/dashboard/summary
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+
+###
+
 ### Public hotel search
 GET {{StayFlowApiHostAddress}}/api/hotels?search=tunis&page=1&pageSize=10&sortBy=Name
 Accept: application/json

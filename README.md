@@ -122,6 +122,12 @@ All booking endpoints require a bearer token. Customers can view and cancel thei
 
 History and management searches accept `page`, `pageSize`, `status`, `roomId`, `checkInFrom`, `checkInTo`, `sortBy` (`CheckIn`, `CheckOut`, or `Status`), and `descending`. The management search additionally accepts `guestId`; customer history always scopes results to the authenticated user, regardless of query parameters. The date range is inclusive. Customers can cancel before the UTC check-in date; an expired cancellation window or invalid status transition returns `409 Conflict`.
 
+## Management dashboard
+
+`GET /api/dashboard/summary` requires a Manager or Admin bearer token. It returns counts for all bookings and currently active hotels/rooms, plus occupancy and recent booking details. Occupancy is measured for the current UTC date; Pending and Confirmed stays count as occupied, and inactive rooms or hotels are excluded. The occupancy percentage is zero when there are no active rooms.
+
+The monthly value is an estimate: it sums full prices for Confirmed bookings whose check-in date falls in the current UTC month. The app does not track payments, so this is not cash collected. The five recent bookings are ordered by generated booking ID because the model does not yet store a creation timestamp.
+
 Restore the repository-local EF tool and apply the migration:
 
 ```powershell
