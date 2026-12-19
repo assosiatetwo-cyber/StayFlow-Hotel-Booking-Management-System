@@ -1,6 +1,11 @@
-@StayFlow.API_HostAddress = http://localhost:5220
+@StayFlowApiHostAddress = http://localhost:5220
 
-GET {{StayFlow.API_HostAddress}}/weatherforecast/
+GET {{StayFlowApiHostAddress}}/
+Accept: application/json
+
+###
+
+GET {{StayFlowApiHostAddress}}/openapi/v1.json
 Accept: application/json
 
 ###
