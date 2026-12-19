@@ -62,11 +62,13 @@ PostgreSQL enforces non-overlapping active reservations with a GiST exclusion co
 
 ## Implementation status
 
-The repository includes the .NET 10 solution, domain model, validated application booking workflow, EF Core persistence mappings, ASP.NET Core Identity registration and login, JWT bearer authentication, role-based authorization, repository implementations, an initial PostgreSQL migration, and booking create/read API endpoints. Hotel, room, booking, and Identity account IDs are database-generated integers. Hotel/room management endpoints and the Angular application remain planned implementation areas.
+The repository includes the .NET 10 solution, domain model, validated application booking workflow, EF Core persistence mappings, ASP.NET Core Identity registration and login, JWT bearer authentication, role-based authorization, hotel and room management endpoints, repository implementations, and PostgreSQL migrations. Hotel, room, booking, and Identity account IDs are database-generated integers. The Angular application remains planned implementation work.
 
-Public registration creates a Customer account only; it never accepts a role from the client. Passwords must be at least 12 characters and include uppercase, lowercase, numeric, and non-alphanumeric characters. Admin, Manager, and Customer roles are initialized at startup. Failed login attempts are rate-limited through Identity lockout settings. Booking creation derives its guest ID from the authenticated JWT, and customers can only read their own bookings; managers and administrators can read any booking.
+Public registration creates a Customer account only; it never accepts a role from the client. Passwords must be at least 12 characters and include uppercase, lowercase, numeric, and non-alphanumeric characters. Admin, Manager, and Customer roles are initialized at startup. Failed login attempts are rate-limited through Identity lockout settings. Booking creation derives its guest ID from the authenticated JWT, and customers can only read their own bookings; managers and administrators can read any booking. Hotel and room browse/search endpoints are public; creating, updating, or deactivating them requires the Manager or Admin role.
 
-In the Development environment, API startup idempotently creates a sample hotel, room, and guest if they do not already exist. Their database-generated IDs are printed in the API startup log. The sample guest has no password and cannot sign in; register a customer through `POST /api/auth/register` to test authenticated booking. No sample hotel, room, or guest records are created outside Development.
+Hotel and room deactivation is a soft-delete operation: it preserves historical records, hides inactive items from public searches, and prevents new bookings. Room search can filter by capacity, type, price, and an optional check-in/check-out window; availability checks exclude overlapping Pending or Confirmed bookings.
+
+In the Development environment, API startup idempotently creates a sample hotel, room, and guest if they do not already exist. Their database-generated IDs are printed in the API startup log. The sample guest has no password and cannot sign in; register a customer through `POST /api/auth/register` to test authenticated booking. A Development Manager account is created only when `DevelopmentManagement:Email` and `DevelopmentManagement:Password` are configured in User Secrets. No sample or management accounts are created outside Development.
 
 ## Database setup
 
@@ -92,6 +94,19 @@ dotnet user-secrets set "Jwt:SigningKey" $jwtKey --project .\backend\StayFlow.AP
 
 The API requires a signing key of at least 32 bytes and issues access tokens for 60 minutes by default. Do not commit database credentials or JWT signing keys; use your deployment platform's secret manager outside local development.
 
+To enable hotel and room write endpoints locally, configure a Development Manager account with a strong password:
+
+```powershell
+dotnet user-secrets set "DevelopmentManagement:Email" "manager@stayflow.local" --project .\backend\StayFlow.API\StayFlow.API.csproj
+dotnet user-secrets set "DevelopmentManagement:Password" "<your-strong-local-password>" --project .\backend\StayFlow.API\StayFlow.API.csproj
+```
+
+The Development seeder assigns that account the Manager role. To inspect only these local values (do not share the password), run:
+
+```powershell
+dotnet user-secrets list --project .\backend\StayFlow.API\StayFlow.API.csproj | Select-String '^DevelopmentManagement:'
+```
+
 Restore the repository-local EF tool and apply the migration:
 
 ```powershell
@@ -116,4 +131,4 @@ Run the API with the Development launch profile so it can load User Secrets:
 dotnet run --project .\backend\StayFlow.API\StayFlow.API.csproj --launch-profile http
 ```
 
-The API root returns service information and `/openapi/v1.json` serves the OpenAPI document in Development. Authentication and booking requests are documented in `backend/StayFlow.API/StayFlow.API.http`. Register a Customer and log in to receive a token before calling protected booking endpoints; use the sample room ID printed at startup.
+The API root returns service information and `/openapi/v1.json` serves the OpenAPI document in Development. Authentication, hotel, room, and booking requests are documented in `backend/StayFlow.API/StayFlow.API.http`. Use a Customer token for bookings and a Development Manager token for hotel/room changes; use the sample hotel and room IDs printed at startup for browse and search requests.

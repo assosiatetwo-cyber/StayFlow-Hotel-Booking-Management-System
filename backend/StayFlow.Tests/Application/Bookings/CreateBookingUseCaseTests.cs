@@ -1,6 +1,8 @@
 using StayFlow.Application.Abstractions.Persistence;
+using StayFlow.Application.Common;
 using StayFlow.Application.Bookings;
 using StayFlow.Application.Exceptions;
+using StayFlow.Application.Rooms;
 using StayFlow.Domain.Entities;
 using StayFlow.Domain.Enums;
 
@@ -100,6 +102,43 @@ public class CreateBookingUseCaseTests
     {
         public Task<Room?> GetByIdAsync(int roomId, CancellationToken cancellationToken) =>
             Task.FromResult(roomId == RoomId ? room : null);
+
+        public Task<PagedResult<Room>> SearchByHotelAsync(
+            RoomSearchCriteria criteria,
+            bool includeInactive,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(new PagedResult<Room>(
+                room is not null && room.HotelId == criteria.HotelId ? [room] : [],
+                criteria.Page,
+                criteria.PageSize,
+                room is not null && room.HotelId == criteria.HotelId ? 1 : 0));
+
+        public Task<Room?> GetForManagementAsync(
+            int roomId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(roomId == RoomId ? room : null);
+
+        public Task<bool> HotelExistsAsync(
+            int hotelId,
+            bool includeInactive,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(room?.HotelId == hotelId);
+
+        public Task<bool> RoomNumberExistsAsync(
+            int hotelId,
+            string roomNumber,
+            int? exceptRoomId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(room is not null &&
+                room.HotelId == hotelId &&
+                room.RoomNumber == roomNumber &&
+                (!exceptRoomId.HasValue || room.Id != exceptRoomId.Value));
+
+        public Task AddAsync(Room newRoom, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
+        public Task SaveChangesAsync(CancellationToken cancellationToken) =>
+            Task.CompletedTask;
     }
 
     private sealed class InMemoryBookingRepository : IBookingRepository

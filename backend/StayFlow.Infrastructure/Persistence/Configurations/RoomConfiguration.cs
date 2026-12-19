@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using StayFlow.Domain.Entities;
+using StayFlow.Infrastructure.Persistence;
 
 namespace StayFlow.Infrastructure.Persistence.Configurations;
 
@@ -34,7 +35,7 @@ public sealed class RoomConfiguration : IEntityTypeConfiguration<Room>
 
         builder.HasIndex(room => new { room.HotelId, room.RoomNumber })
             .IsUnique()
-            .HasDatabaseName("UX_Rooms_HotelId_RoomNumber");
+            .HasDatabaseName(RoomDatabaseConstraints.RoomNumber);
 
         builder.HasOne<Hotel>()
             .WithMany()

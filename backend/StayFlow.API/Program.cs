@@ -6,6 +6,8 @@ using Microsoft.IdentityModel.Tokens;
 using StayFlow.API.Authentication;
 using StayFlow.API.Middleware;
 using StayFlow.Application.Bookings;
+using StayFlow.Application.Hotels;
+using StayFlow.Application.Rooms;
 using StayFlow.Infrastructure;
 using StayFlow.Infrastructure.Identity;
 using StayFlow.Infrastructure.Persistence;
@@ -21,6 +23,9 @@ builder.Services
 builder.Services.AddScoped<IValidator<CreateBookingRequest>, CreateBookingRequestValidator>();
 builder.Services.AddScoped<CreateBookingUseCase>();
 builder.Services.AddScoped<GetBookingByIdUseCase>();
+builder.Services.AddScoped<HotelManagementUseCase>();
+builder.Services.AddScoped<RoomManagementUseCase>();
+builder.Services.AddScoped<IValidator<RoomSearchCriteria>, RoomSearchCriteriaValidator>();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services
     .AddOptions<JwtTokenOptions>()

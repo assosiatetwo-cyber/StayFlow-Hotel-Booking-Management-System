@@ -16,7 +16,7 @@ public sealed class BookingsController(
     GetBookingByIdUseCase getBookingById) : ControllerBase
 {
     /// <summary>Gets a booking by its identifier.</summary>
-    [HttpGet("{id:int}", Name = nameof(GetById))]
+    [HttpGet("{id:int}", Name = "GetBookingById")]
     [EndpointSummary("Get a booking")]
     [ProducesResponseType<BookingResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

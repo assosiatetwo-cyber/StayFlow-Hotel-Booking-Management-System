@@ -22,9 +22,15 @@ internal sealed class ApiExceptionHandler(
             DomainException =>
                 (StatusCodes.Status400BadRequest, "Business rule violation",
                     "The request violates a business rule."),
+            HotelNotFoundException =>
+                (StatusCodes.Status404NotFound, "Hotel not found",
+                    "The requested hotel does not exist or is inactive."),
             RoomNotFoundException =>
                 (StatusCodes.Status404NotFound, "Room not found",
                     "The requested room does not exist."),
+            RoomNumberAlreadyExistsException =>
+                (StatusCodes.Status409Conflict, "Room number already exists",
+                    "A room with this number already exists in the hotel."),
             RoomUnavailableException =>
                 (StatusCodes.Status409Conflict, "Room unavailable",
                     "The room is inactive or already booked for the selected dates."),

@@ -41,6 +41,7 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<StayFlowDbContext>()
             .AddSignInManager();
         services.AddScoped<IAccountService, IdentityAccountService>();
+        services.AddScoped<IHotelRepository, HotelRepository>();
         services.AddScoped<IRoomRepository, RoomRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
 

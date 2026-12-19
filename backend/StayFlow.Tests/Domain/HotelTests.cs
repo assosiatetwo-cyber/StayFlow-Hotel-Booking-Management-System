@@ -31,4 +31,16 @@ public class HotelTests
 
         Assert.Throws<DomainException>(() => hotel.UpdateDetails(longName, "Sousse"));
     }
+
+    [Fact]
+    public void DeactivateAndActivate_ToggleHotelAvailability()
+    {
+        var hotel = new Hotel("Seaside Hotel", "Sousse");
+
+        hotel.Deactivate();
+        Assert.False(hotel.IsActive);
+
+        hotel.Activate();
+        Assert.True(hotel.IsActive);
+    }
 }

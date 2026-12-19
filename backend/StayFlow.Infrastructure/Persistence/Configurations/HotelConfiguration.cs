@@ -22,6 +22,10 @@ public sealed class HotelConfiguration : IEntityTypeConfiguration<Hotel>
         builder.Property(hotel => hotel.Description)
             .HasMaxLength(2000);
 
+        builder.Property(hotel => hotel.IsActive)
+            .HasDefaultValue(true)
+            .IsRequired();
+
         builder.HasIndex(hotel => hotel.Location);
     }
 }

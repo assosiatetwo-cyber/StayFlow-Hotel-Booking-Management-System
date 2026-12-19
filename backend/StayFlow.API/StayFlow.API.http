@@ -1,4 +1,6 @@
 @StayFlowApiHostAddress = http://localhost:5220
+@managerEmail = manager@stayflow.local
+@managerPassword = replace-with-your-local-development-management-password
 
 GET {{StayFlowApiHostAddress}}/
 Accept: application/json
@@ -12,6 +14,117 @@ Accept: application/json
 
 # Register once; change the email address to create another test account.
 # Passwords must be at least 12 characters with uppercase, lowercase, a digit, and a symbol.
+# @name loginManager
+POST {{StayFlowApiHostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{managerEmail}}",
+  "password": "{{managerPassword}}"
+}
+
+###
+
+@managerToken = {{loginManager.response.body.$.accessToken}}
+
+### Public hotel search
+GET {{StayFlowApiHostAddress}}/api/hotels?search=tunis&page=1&pageSize=10&sortBy=Name
+Accept: application/json
+
+###
+
+### Public room search with date-based availability
+GET {{StayFlowApiHostAddress}}/api/hotels/1/rooms?checkIn=2028-01-10&checkOut=2028-01-13&page=1&pageSize=10
+Accept: application/json
+
+###
+
+# Management requests require a Manager or Admin token.
+# @name createHotel
+POST {{StayFlowApiHostAddress}}/api/hotels
+Authorization: Bearer {{managerToken}}
+Content-Type: application/json
+
+{
+  "name": "StayFlow HTTP Test Hotel",
+  "location": "Tunis, Tunisia",
+  "description": "Property created by the HTTP request file."
+}
+
+###
+
+@hotelId = {{createHotel.response.body.$.id}}
+
+### Get a hotel by ID
+GET {{StayFlowApiHostAddress}}/api/hotels/{{hotelId}}
+Accept: application/json
+
+###
+
+### Update hotel details and active state
+PUT {{StayFlowApiHostAddress}}/api/hotels/{{hotelId}}
+Authorization: Bearer {{managerToken}}
+Content-Type: application/json
+
+{
+  "name": "StayFlow HTTP Test Hotel",
+  "location": "Tunis, Tunisia",
+  "description": "Updated by the HTTP request file.",
+  "isActive": true
+}
+
+###
+
+# @name createRoom
+POST {{StayFlowApiHostAddress}}/api/hotels/{{hotelId}}/rooms
+Authorization: Bearer {{managerToken}}
+Content-Type: application/json
+
+{
+  "roomNumber": "HTTP-101",
+  "type": "Double",
+  "capacity": 2,
+  "pricePerNight": 149.00
+}
+
+###
+
+@managedRoomId = {{createRoom.response.body.$.id}}
+
+### Get a room by ID
+GET {{StayFlowApiHostAddress}}/api/rooms/{{managedRoomId}}
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+
+###
+
+### Update a room
+PUT {{StayFlowApiHostAddress}}/api/rooms/{{managedRoomId}}
+Authorization: Bearer {{managerToken}}
+Content-Type: application/json
+
+{
+  "roomNumber": "HTTP-101",
+  "type": "Double",
+  "capacity": 2,
+  "pricePerNight": 159.00,
+  "isActive": true
+}
+
+###
+
+### Deactivate a room without deleting its booking history
+DELETE {{StayFlowApiHostAddress}}/api/rooms/{{managedRoomId}}
+Authorization: Bearer {{managerToken}}
+
+###
+
+### Deactivate a hotel without deleting its rooms or bookings
+DELETE {{StayFlowApiHostAddress}}/api/hotels/{{hotelId}}
+Authorization: Bearer {{managerToken}}
+
+###
+
 # @name registerCustomer
 POST {{StayFlowApiHostAddress}}/api/auth/register
 Content-Type: application/json

@@ -25,11 +25,23 @@ public sealed class Hotel
 
     public string? Description { get; private set; }
 
+    public bool IsActive { get; private set; } = true;
+
     public void UpdateDetails(string name, string location, string? description = null)
     {
         Name = ValidateRequiredText(name, NameMaxLength, "Hotel name");
         Location = ValidateRequiredText(location, LocationMaxLength, "Hotel location");
         Description = ValidateOptionalText(description, DescriptionMaxLength, "Hotel description");
+    }
+
+    public void Activate()
+    {
+        IsActive = true;
+    }
+
+    public void Deactivate()
+    {
+        IsActive = false;
     }
 
     private static string ValidateRequiredText(string value, int maxLength, string fieldName)
