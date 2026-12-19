@@ -23,14 +23,21 @@ public class BookingTests
     public void Constructor_RejectsCheckoutOnOrBeforeCheckin()
     {
         Assert.Throws<DomainException>(
-            () => new Booking(Guid.NewGuid(), Guid.NewGuid(), CheckIn, CheckIn, 145.50m));
+            () => new Booking(1, 2, CheckIn, CheckIn, 145.50m));
+    }
+
+    [Fact]
+    public void Constructor_RejectsMissingRoomId()
+    {
+        Assert.Throws<DomainException>(
+            () => new Booking(0, 2, CheckIn, CheckOut, 145.50m));
     }
 
     [Fact]
     public void Constructor_RejectsMissingGuestId()
     {
         Assert.Throws<DomainException>(
-            () => new Booking(Guid.NewGuid(), Guid.Empty, CheckIn, CheckOut, 145.50m));
+            () => new Booking(1, 0, CheckIn, CheckOut, 145.50m));
     }
 
     [Fact]
@@ -64,5 +71,5 @@ public class BookingTests
     }
 
     private static Booking CreateBooking() =>
-        new(Guid.NewGuid(), Guid.NewGuid(), CheckIn, CheckOut, 145.50m);
+        new(1, 2, CheckIn, CheckOut, 145.50m);
 }

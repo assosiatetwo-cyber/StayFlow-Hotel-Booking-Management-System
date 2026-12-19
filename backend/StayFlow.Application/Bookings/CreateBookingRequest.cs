@@ -1,7 +1,7 @@
 namespace StayFlow.Application.Bookings;
 
 public sealed record CreateBookingRequest(
-    Guid RoomId,
-    Guid GuestId,
+    int RoomId,
+    int GuestId,
     DateOnly CheckIn,
     DateOnly CheckOut);

@@ -8,8 +8,8 @@ public class CreateBookingRequestValidatorTests
     public void Validate_AcceptsValidRequest()
     {
         var request = new CreateBookingRequest(
-            Guid.NewGuid(),
-            Guid.NewGuid(),
+            1,
+            2,
             new DateOnly(2027, 1, 10),
             new DateOnly(2027, 1, 13));
 
@@ -19,11 +19,11 @@ public class CreateBookingRequestValidatorTests
     }
 
     [Fact]
-    public void Validate_RejectsEmptyRoomAndGuestIds()
+    public void Validate_RejectsNonPositiveRoomAndGuestIds()
     {
         var request = new CreateBookingRequest(
-            Guid.Empty,
-            Guid.Empty,
+            0,
+            0,
             new DateOnly(2027, 1, 10),
             new DateOnly(2027, 1, 13));
 
@@ -38,8 +38,8 @@ public class CreateBookingRequestValidatorTests
     {
         var checkIn = new DateOnly(2027, 1, 10);
         var request = new CreateBookingRequest(
-            Guid.NewGuid(),
-            Guid.NewGuid(),
+            1,
+            2,
             checkIn,
             checkIn);
 
@@ -52,8 +52,8 @@ public class CreateBookingRequestValidatorTests
     public void Validate_RejectsDefaultDates()
     {
         var request = new CreateBookingRequest(
-            Guid.NewGuid(),
-            Guid.NewGuid(),
+            1,
+            2,
             default,
             default);
 

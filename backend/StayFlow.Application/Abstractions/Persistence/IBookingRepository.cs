@@ -4,6 +4,8 @@ namespace StayFlow.Application.Abstractions.Persistence;
 
 public interface IBookingRepository
 {
+    Task<Booking?> GetByIdAsync(int bookingId, CancellationToken cancellationToken);
+
     /// <summary>
     /// Persists the booking only if no active reservation overlaps its room and stay dates.
     /// The implementation must enforce this atomically in the database.

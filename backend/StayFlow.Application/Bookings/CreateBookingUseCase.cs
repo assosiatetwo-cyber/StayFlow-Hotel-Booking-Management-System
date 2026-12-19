@@ -24,11 +24,11 @@ public sealed class CreateBookingUseCase(
 
         if (!room.IsActive)
         {
-            throw new RoomUnavailableException(room.Id);
+            throw new RoomUnavailableException(request.RoomId);
         }
 
         var booking = new Booking(
-            room.Id,
+            request.RoomId,
             request.GuestId,
             request.CheckIn,
             request.CheckOut,
@@ -40,7 +40,7 @@ public sealed class CreateBookingUseCase(
 
         if (!wasCreated)
         {
-            throw new RoomUnavailableException(room.Id);
+            throw new RoomUnavailableException(request.RoomId);
         }
 
         return booking;

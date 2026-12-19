@@ -62,7 +62,11 @@ PostgreSQL enforces non-overlapping active reservations with a GiST exclusion co
 
 ## Implementation status
 
-The repository includes the .NET 10 solution, domain model, validated application booking workflow, EF Core persistence mappings, Identity account tables, repository implementations, and an initial PostgreSQL migration. The API is wired to Infrastructure; booking HTTP endpoints and the Angular application remain planned implementation areas.
+The repository includes the .NET 10 solution, domain model, validated application booking workflow, EF Core persistence mappings, Identity account tables, repository implementations, an initial PostgreSQL migration, and booking create/read API endpoints. Hotel, room, booking, and Identity account IDs are database-generated integers. Authentication, hotel/room management endpoints, and the Angular application remain planned implementation areas.
+
+The current booking create endpoint accepts a guest ID in its request body for development. Once authentication is implemented, the guest ID must come from the authenticated user rather than client input.
+
+In the Development environment, API startup idempotently creates a sample hotel, room, and guest if they do not already exist. Their database-generated IDs are printed in the API startup log. The sample guest has no password and cannot sign in; it exists only to exercise booking persistence until registration and authentication are implemented. No sample records are created outside Development.
 
 ## Database setup
 
@@ -82,6 +86,7 @@ Restore the repository-local EF tool and apply the migration:
 ```powershell
 Set-Location .\backend
 dotnet tool restore
+$env:ASPNETCORE_ENVIRONMENT = "Development"
 dotnet ef database update --project .\StayFlow.Infrastructure\StayFlow.Infrastructure.csproj --startup-project .\StayFlow.API\StayFlow.API.csproj
 ```
 
@@ -100,4 +105,4 @@ Run the API with the Development launch profile so it can load User Secrets:
 dotnet run --project .\backend\StayFlow.API\StayFlow.API.csproj --launch-profile http
 ```
 
-The API root returns service information and `/openapi/v1.json` serves the OpenAPI document in Development.
+The API root returns service information and `/openapi/v1.json` serves the OpenAPI document in Development. Booking requests are documented in `backend/StayFlow.API/StayFlow.API.http`; use existing room and guest IDs after applying the database migration.

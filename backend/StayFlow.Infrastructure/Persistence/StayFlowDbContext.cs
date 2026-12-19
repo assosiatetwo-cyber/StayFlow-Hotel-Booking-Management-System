@@ -8,7 +8,7 @@ namespace StayFlow.Infrastructure.Persistence;
 
 public sealed class StayFlowDbContext(
     DbContextOptions<StayFlowDbContext> options)
-    : IdentityDbContext<StayFlowUser, IdentityRole<Guid>, Guid>(options)
+    : IdentityDbContext<StayFlowUser, IdentityRole<int>, int>(options)
 {
     public DbSet<Hotel> Hotels => Set<Hotel>();
 

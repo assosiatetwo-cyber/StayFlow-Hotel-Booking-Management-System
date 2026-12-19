@@ -12,25 +12,24 @@ public sealed class Room
     }
 
     public Room(
-        Guid hotelId,
+        int hotelId,
         string roomNumber,
         RoomType type,
         int capacity,
         decimal pricePerNight)
     {
-        if (hotelId == Guid.Empty)
+        if (hotelId <= 0)
         {
             throw new DomainException("A room must belong to a hotel.");
         }
 
-        Id = Guid.NewGuid();
         HotelId = hotelId;
         UpdateDetails(roomNumber, type, capacity, pricePerNight);
     }
 
-    public Guid Id { get; private set; }
+    public int Id { get; private set; }
 
-    public Guid HotelId { get; private set; }
+    public int HotelId { get; private set; }
 
     public string RoomNumber { get; private set; } = string.Empty;
 

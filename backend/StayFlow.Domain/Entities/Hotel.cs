@@ -14,11 +14,10 @@ public sealed class Hotel
 
     public Hotel(string name, string location, string? description = null)
     {
-        Id = Guid.NewGuid();
         UpdateDetails(name, location, description);
     }
 
-    public Guid Id { get; private set; }
+    public int Id { get; private set; }
 
     public string Name { get; private set; } = string.Empty;
 

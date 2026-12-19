@@ -4,5 +4,5 @@ namespace StayFlow.Application.Abstractions.Persistence;
 
 public interface IRoomRepository
 {
-    Task<Room?> GetByIdAsync(Guid roomId, CancellationToken cancellationToken);
+    Task<Room?> GetByIdAsync(int roomId, CancellationToken cancellationToken);
 }

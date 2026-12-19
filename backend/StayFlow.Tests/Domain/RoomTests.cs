@@ -9,7 +9,7 @@ public class RoomTests
     [Fact]
     public void Constructor_CreatesActiveRoomWithTrimmedNumber()
     {
-        var room = new Room(Guid.NewGuid(), "  204 ", RoomType.Double, 2, 145.50m);
+        var room = new Room(1, "  204 ", RoomType.Double, 2, 145.50m);
 
         Assert.Equal("204", room.RoomNumber);
         Assert.Equal(2, room.Capacity);
@@ -23,7 +23,7 @@ public class RoomTests
     public void Constructor_RejectsNonPositiveCapacity(int capacity)
     {
         Assert.Throws<DomainException>(
-            () => new Room(Guid.NewGuid(), "204", RoomType.Double, capacity, 145.50m));
+            () => new Room(1, "204", RoomType.Double, capacity, 145.50m));
     }
 
     [Theory]
@@ -32,20 +32,20 @@ public class RoomTests
     public void Constructor_RejectsNonPositivePrice(decimal pricePerNight)
     {
         Assert.Throws<DomainException>(
-            () => new Room(Guid.NewGuid(), "204", RoomType.Double, 2, pricePerNight));
+            () => new Room(1, "204", RoomType.Double, 2, pricePerNight));
     }
 
     [Fact]
     public void Constructor_RejectsMissingHotelId()
     {
         Assert.Throws<DomainException>(
-            () => new Room(Guid.Empty, "204", RoomType.Double, 2, 145.50m));
+            () => new Room(0, "204", RoomType.Double, 2, 145.50m));
     }
 
     [Fact]
     public void Deactivate_MakesRoomInactive()
     {
-        var room = new Room(Guid.NewGuid(), "204", RoomType.Double, 2, 145.50m);
+        var room = new Room(1, "204", RoomType.Double, 2, 145.50m);
 
         room.Deactivate();
 

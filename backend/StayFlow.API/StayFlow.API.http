@@ -9,3 +9,35 @@ GET {{StayFlowApiHostAddress}}/openapi/v1.json
 Accept: application/json
 
 ###
+
+@roomId = 1
+@guestId = 1
+@bookingId = 1
+
+### Create a booking using the sample IDs printed at API startup
+POST {{StayFlowApiHostAddress}}/api/bookings
+Content-Type: application/json
+
+{
+  "roomId": "{{roomId}}",
+  "guestId": "{{guestId}}",
+  "checkIn": "2028-01-10",
+  "checkOut": "2028-01-13"
+}
+
+### Get a booking (replace bookingId with the ID returned by create)
+GET {{StayFlowApiHostAddress}}/api/bookings/{{bookingId}}
+Accept: application/json
+
+###
+
+### Example validation error: check-out must be after check-in
+POST {{StayFlowApiHostAddress}}/api/bookings
+Content-Type: application/json
+
+{
+  "roomId": "{{roomId}}",
+  "guestId": "{{guestId}}",
+  "checkIn": "2027-01-13",
+  "checkOut": "2027-01-10"
+}

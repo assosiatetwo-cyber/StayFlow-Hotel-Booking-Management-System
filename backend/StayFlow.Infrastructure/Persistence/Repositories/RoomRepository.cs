@@ -6,7 +6,7 @@ namespace StayFlow.Infrastructure.Persistence.Repositories;
 
 public sealed class RoomRepository(StayFlowDbContext dbContext) : IRoomRepository
 {
-    public Task<Room?> GetByIdAsync(Guid roomId, CancellationToken cancellationToken) =>
+    public Task<Room?> GetByIdAsync(int roomId, CancellationToken cancellationToken) =>
         dbContext.Rooms
             .AsNoTracking()
             .SingleOrDefaultAsync(room => room.Id == roomId, cancellationToken);

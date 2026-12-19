@@ -8,6 +8,11 @@ namespace StayFlow.Infrastructure.Persistence.Repositories;
 
 public sealed class BookingRepository(StayFlowDbContext dbContext) : IBookingRepository
 {
+    public Task<Booking?> GetByIdAsync(int bookingId, CancellationToken cancellationToken) =>
+        dbContext.Bookings
+            .AsNoTracking()
+            .SingleOrDefaultAsync(booking => booking.Id == bookingId, cancellationToken);
+
     public async Task<bool> TryAddIfAvailableAsync(
         Booking booking,
         CancellationToken cancellationToken)

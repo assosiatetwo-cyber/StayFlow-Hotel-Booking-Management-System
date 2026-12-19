@@ -7,10 +7,10 @@ public sealed class CreateBookingRequestValidator : AbstractValidator<CreateBook
     public CreateBookingRequestValidator()
     {
         RuleFor(request => request.RoomId)
-            .NotEmpty();
+            .GreaterThan(0);
 
         RuleFor(request => request.GuestId)
-            .NotEmpty();
+            .GreaterThan(0);
 
         RuleFor(request => request.CheckIn)
             .Must(checkIn => checkIn != default)

@@ -8,13 +8,16 @@ namespace StayFlow.Tests.Application.Bookings;
 
 public class CreateBookingUseCaseTests
 {
+    private const int RoomId = 1;
+    private const int GuestId = 2;
+
     [Fact]
     public async Task ExecuteAsync_CreatesBookingAtCurrentRoomPrice()
     {
         var room = CreateRoom();
         var bookingRepository = new InMemoryBookingRepository();
         var useCase = CreateUseCase(room, bookingRepository);
-        var request = CreateRequest(room.Id);
+        var request = CreateRequest(RoomId);
 
         var booking = await useCase.ExecuteAsync(request);
 
@@ -28,7 +31,7 @@ public class CreateBookingUseCaseTests
     public async Task ExecuteAsync_ThrowsWhenRoomDoesNotExist()
     {
         var useCase = CreateUseCase(room: null, new InMemoryBookingRepository());
-        var request = CreateRequest(Guid.NewGuid());
+        var request = CreateRequest(999);
 
         await Assert.ThrowsAsync<RoomNotFoundException>(
             () => useCase.ExecuteAsync(request));
@@ -43,7 +46,7 @@ public class CreateBookingUseCaseTests
         var useCase = CreateUseCase(room, bookingRepository);
 
         await Assert.ThrowsAsync<RoomUnavailableException>(
-            () => useCase.ExecuteAsync(CreateRequest(room.Id)));
+            () => useCase.ExecuteAsync(CreateRequest(RoomId)));
 
         Assert.Null(bookingRepository.Booking);
     }
@@ -56,9 +59,23 @@ public class CreateBookingUseCaseTests
         var useCase = CreateUseCase(room, bookingRepository);
 
         await Assert.ThrowsAsync<RoomUnavailableException>(
-            () => useCase.ExecuteAsync(CreateRequest(room.Id)));
+            () => useCase.ExecuteAsync(CreateRequest(RoomId)));
 
         Assert.Null(bookingRepository.Booking);
+    }
+
+    [Fact]
+    public async Task GetBookingByIdUseCase_ReturnsBookingFromRepository()
+    {
+        var room = CreateRoom();
+        var bookingRepository = new InMemoryBookingRepository();
+        var createdBooking = await CreateUseCase(room, bookingRepository)
+            .ExecuteAsync(CreateRequest(RoomId));
+        var useCase = new GetBookingByIdUseCase(bookingRepository);
+
+        var result = await useCase.ExecuteAsync(createdBooking.Id);
+
+        Assert.Same(createdBooking, result);
     }
 
     private static CreateBookingUseCase CreateUseCase(
@@ -70,19 +87,19 @@ public class CreateBookingUseCaseTests
             new CreateBookingRequestValidator());
 
     private static Room CreateRoom() =>
-        new(Guid.NewGuid(), "204", RoomType.Double, 2, 150m);
+        new(3, "204", RoomType.Double, 2, 150m);
 
-    private static CreateBookingRequest CreateRequest(Guid roomId) =>
+    private static CreateBookingRequest CreateRequest(int roomId) =>
         new(
             roomId,
-            Guid.NewGuid(),
+            GuestId,
             new DateOnly(2027, 1, 10),
             new DateOnly(2027, 1, 13));
 
     private sealed class InMemoryRoomRepository(Room? room) : IRoomRepository
     {
-        public Task<Room?> GetByIdAsync(Guid roomId, CancellationToken cancellationToken) =>
-            Task.FromResult(room?.Id == roomId ? room : null);
+        public Task<Room?> GetByIdAsync(int roomId, CancellationToken cancellationToken) =>
+            Task.FromResult(roomId == RoomId ? room : null);
     }
 
     private sealed class InMemoryBookingRepository : IBookingRepository
@@ -90,6 +107,11 @@ public class CreateBookingUseCaseTests
         public bool IsAvailable { get; init; } = true;
 
         public Booking? Booking { get; private set; }
+
+        public Task<Booking?> GetByIdAsync(
+            int bookingId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(Booking?.Id == bookingId ? Booking : null);
 
         public Task<bool> TryAddIfAvailableAsync(
             Booking booking,

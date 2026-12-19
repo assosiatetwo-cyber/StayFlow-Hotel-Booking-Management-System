@@ -10,18 +10,18 @@ public sealed class Booking
     }
 
     public Booking(
-        Guid roomId,
-        Guid guestId,
+        int roomId,
+        int guestId,
         DateOnly checkIn,
         DateOnly checkOut,
         decimal pricePerNight)
     {
-        if (roomId == Guid.Empty)
+        if (roomId <= 0)
         {
             throw new DomainException("A booking must reference a room.");
         }
 
-        if (guestId == Guid.Empty)
+        if (guestId <= 0)
         {
             throw new DomainException("A booking must reference a guest.");
         }
@@ -36,7 +36,6 @@ public sealed class Booking
             throw new DomainException("Booking price per night must be greater than zero.");
         }
 
-        Id = Guid.NewGuid();
         RoomId = roomId;
         GuestId = guestId;
         CheckIn = checkIn;
@@ -45,11 +44,11 @@ public sealed class Booking
         Status = BookingStatus.Pending;
     }
 
-    public Guid Id { get; private set; }
+    public int Id { get; private set; }
 
-    public Guid RoomId { get; private set; }
+    public int RoomId { get; private set; }
 
-    public Guid GuestId { get; private set; }
+    public int GuestId { get; private set; }
 
     public DateOnly CheckIn { get; private set; }
 
