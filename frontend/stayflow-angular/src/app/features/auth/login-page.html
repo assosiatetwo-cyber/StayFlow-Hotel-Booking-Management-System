@@ -1,0 +1,88 @@
+<main class="login-layout grid min-h-screen">
+  <section class="brand-panel flex flex-col" aria-label="StayFlow">
+    <div class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M7 25V12.5L16 7l9 5.5V25H7Z" />
+          <path d="M12 25v-7h8v7M11 13h.01M16 13h.01M21 13h.01" />
+        </svg>
+      </span>
+      <span>StayFlow</span>
+    </div>
+
+    <div class="brand-message">
+      <p class="brand-eyebrow">PROPERTY OPERATIONS</p>
+      <h1>Hospitality runs on a hundred small details.</h1>
+      <p class="brand-description">
+        Bring reservations, rooms, and the rhythm of your property into one calm workspace.
+      </p>
+      <div class="brand-divider"></div>
+      <p class="brand-note">A clearer view of every stay.</p>
+    </div>
+
+    <div class="brand-footer">
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span>StayFlow management workspace</span>
+    </div>
+  </section>
+
+  <section class="form-panel">
+    <div class="login-card">
+      <p class="form-eyebrow">MANAGEMENT PORTAL</p>
+      <h2>Welcome back</h2>
+      <p class="form-description">Sign in to continue to your property overview.</p>
+
+      @if (errorMessage(); as message) {
+        <div class="form-alert" role="alert">{{ message }}</div>
+      }
+
+      <form class="grid gap-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Work email</mat-label>
+          <input
+            matInput
+            formControlName="email"
+            type="email"
+            autocomplete="username"
+            placeholder="name@hotel.com"
+          />
+          @if (form.controls.email.hasError('required') && form.controls.email.touched) {
+            <mat-error>Email is required.</mat-error>
+          } @else if (form.controls.email.hasError('email') && form.controls.email.touched) {
+            <mat-error>Enter a valid email address.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            formControlName="password"
+            type="password"
+            autocomplete="current-password"
+          />
+          @if (form.controls.password.hasError('required') && form.controls.password.touched) {
+            <mat-error>Password is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button class="submit-button" type="submit" [disabled]="isSubmitting()">
+          @if (isSubmitting()) {
+            <mat-spinner diameter="18" aria-label="Signing in"></mat-spinner>
+            <span>Signing in</span>
+          } @else {
+            <span>Sign in</span>
+            <span class="button-arrow" aria-hidden="true">→</span>
+          }
+        </button>
+      </form>
+
+      <p class="account-note">Management access is provisioned by your administrator.</p>
+    </div>
+
+    <footer class="form-footer">
+      <span>© {{ currentYear }} StayFlow</span>
+      <span>Secure management access</span>
+    </footer>
+  </section>
+</main>

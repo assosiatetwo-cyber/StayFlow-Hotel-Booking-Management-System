@@ -16,7 +16,7 @@ The solution is structured as a modular .NET application with an Angular client.
 ## Technology
 
 - **Backend:** C#, .NET 10, ASP.NET Core MVC Web API
-- **Frontend:** Angular, TypeScript, Angular Material
+- **Frontend:** Angular, TypeScript, Angular Material, Tailwind CSS
 - **Data:** Entity Framework Core, PostgreSQL
 - **Quality:** xUnit, API integration testing
 - **Delivery:** Docker Compose, GitHub Actions
@@ -62,7 +62,7 @@ PostgreSQL enforces non-overlapping active reservations with a GiST exclusion co
 
 ## Implementation status
 
-The repository includes the .NET 10 solution, domain model, validated booking workflows, EF Core persistence mappings, ASP.NET Core Identity registration and login, JWT bearer authentication, role-based authorization, hotel and room management endpoints, booking history and lifecycle endpoints, repository implementations, and PostgreSQL migrations. Hotel, room, booking, and Identity account IDs are database-generated integers. The Angular application remains planned implementation work.
+The repository includes the .NET 10 solution, domain model, validated booking workflows, EF Core persistence mappings, ASP.NET Core Identity registration and login, JWT bearer authentication, role-based authorization, hotel and room management endpoints, booking history and lifecycle endpoints, a Manager/Admin dashboard API, repository implementations, and PostgreSQL migrations. The Angular client now provides a Material-based Manager/Admin login and dashboard connected to the API. Hotel, room, booking, and Identity account IDs are database-generated integers.
 
 Public registration creates a Customer account only; it never accepts a role from the client. Passwords must be at least 12 characters and include uppercase, lowercase, numeric, and non-alphanumeric characters. Admin, Manager, and Customer roles are initialized at startup. Failed login attempts are rate-limited through Identity lockout settings. Booking creation derives its guest ID from the authenticated JWT, and customers can only read or search their own bookings; managers and administrators can search across customers and read any booking. Customers may cancel their own Pending or Confirmed bookings only before the UTC check-in date. Managers and administrators may confirm Pending bookings or cancel any active booking. Invalid status transitions and closed cancellation windows return HTTP 409 Conflict. Hotel and room browse/search endpoints are public; creating, updating, or deactivating them requires the Manager or Admin role.
 
@@ -127,6 +127,26 @@ History and management searches accept `page`, `pageSize`, `status`, `roomId`, `
 `GET /api/dashboard/summary` requires a Manager or Admin bearer token. It returns counts for all bookings and currently active hotels/rooms, plus occupancy and recent booking details. Occupancy is measured for the current UTC date; Pending and Confirmed stays count as occupied, and inactive rooms or hotels are excluded. The occupancy percentage is zero when there are no active rooms.
 
 The monthly value is an estimate: it sums full prices for Confirmed bookings whose check-in date falls in the current UTC month. The app does not track payments, so this is not cash collected. The five recent bookings are ordered by generated booking ID because the model does not yet store a creation timestamp.
+
+## Frontend development
+
+The standalone Angular application uses Angular Material, Tailwind CSS, reactive forms, functional route guards, an HTTP interceptor, and Angular Signals for dashboard state. Dashboard data-access code and models are kept within the dashboard feature; shared authentication and API concerns remain in `core`. The development server proxies `/api` requests to the ASP.NET Core API at `http://localhost:5220`, avoiding a permissive development CORS policy.
+
+Start the backend first in one terminal:
+
+```powershell
+dotnet run --project .\backend\StayFlow.API\StayFlow.API.csproj --launch-profile http
+```
+
+In another terminal, install the locked dependencies and start Angular:
+
+```powershell
+Set-Location .\frontend\stayflow-angular
+npm ci
+npm start
+```
+
+Open `http://localhost:4200` and sign in with a Development Manager account configured through User Secrets. Customer accounts cannot access the management dashboard; the API independently enforces the same role boundary. For this bearer-token MVP, the access token is kept in `sessionStorage`; a production deployment should evaluate an HttpOnly, Secure cookie/BFF and a token renewal strategy.
 
 Restore the repository-local EF tool and apply the migration:
 

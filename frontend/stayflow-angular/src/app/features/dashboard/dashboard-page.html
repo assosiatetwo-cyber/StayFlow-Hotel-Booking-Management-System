@@ -1,0 +1,270 @@
+<div class="dashboard-shell grid min-h-screen">
+  <aside class="sidebar flex flex-col">
+    <a class="brand-lockup" routerLink="/dashboard" aria-label="StayFlow dashboard">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M7 25V12.5L16 7l9 5.5V25H7Z" />
+          <path d="M12 25v-7h8v7M11 13h.01M16 13h.01M21 13h.01" />
+        </svg>
+      </span>
+      <span>StayFlow</span>
+    </a>
+
+    <div class="workspace-label">
+      <span class="workspace-label-text">WORKSPACE</span>
+      <span class="workspace-indicator" aria-hidden="true"></span>
+    </div>
+
+    <nav class="primary-nav" aria-label="Main navigation">
+      <a class="nav-item is-active" routerLink="/dashboard" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="4" width="6" height="6" rx="1" />
+          <rect x="14" y="4" width="6" height="6" rx="1" />
+          <rect x="4" y="14" width="6" height="6" rx="1" />
+          <rect x="14" y="14" width="6" height="6" rx="1" />
+        </svg>
+        <span>Overview</span>
+      </a>
+      <button class="nav-item" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 20V7l8-4 8 4v13M2 20h20M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 20v-3h4v3" />
+        </svg>
+        <span>Hotels</span>
+        <span class="nav-coming">Soon</span>
+      </button>
+      <button class="nav-item" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 19V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10M3 15h18M6 7V5m12 2V5M7 19v2m10-2v2" />
+        </svg>
+        <span>Rooms</span>
+        <span class="nav-coming">Soon</span>
+      </button>
+      <button class="nav-item" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="16" rx="2" />
+          <path d="M8 3v4m8-4v4M4 10h16M8 14h3m-3 3h7" />
+        </svg>
+        <span>Bookings</span>
+        <span class="nav-coming">Soon</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-mark" aria-hidden="true">S</div>
+      <div>
+        <p>Property operations</p>
+        <span>Management workspace</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-column">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span>Workspace</span>
+        <span class="breadcrumb-separator" aria-hidden="true">/</span>
+        <strong>Overview</strong>
+      </div>
+      <div class="account-area">
+        <div class="account-avatar" aria-hidden="true">{{ initials() }}</div>
+        <div class="account-copy">
+          <span>{{ displayName() }}</span>
+          <small>Management</small>
+        </div>
+        <button mat-button type="button" class="sign-out-button" (click)="logout()">
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <section class="page-heading">
+        <div>
+          <p class="page-eyebrow">PROPERTY AT A GLANCE</p>
+          <h1>Operations overview</h1>
+          <p class="page-description">A clear view of your bookings, inventory, and occupancy.</p>
+        </div>
+        @if (summary(); as data) {
+          <div class="date-stamp">
+            <span class="date-stamp-label">TODAY, UTC</span>
+            <strong>{{ data.asOfUtcDate | dateOnly: 'long' }}</strong>
+          </div>
+        }
+      </section>
+
+      @if (isLoading()) {
+        <section class="state-panel loading-state" aria-live="polite">
+          <mat-spinner diameter="36" aria-label="Loading dashboard"></mat-spinner>
+          <p>Gathering your property overview…</p>
+        </section>
+      } @else if (errorMessage(); as message) {
+        <section class="state-panel error-state" role="alert">
+          <span class="state-symbol" aria-hidden="true">!</span>
+          <h2>Dashboard unavailable</h2>
+          <p>{{ message }}</p>
+          <button mat-stroked-button type="button" (click)="loadSummary()">Try again</button>
+        </section>
+      } @else if (summary(); as data) {
+        <section class="stat-grid grid gap-4" aria-label="Property totals">
+          <mat-card appearance="outlined" class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">Total bookings</span>
+              <span class="stat-mark mark-sage" aria-hidden="true">B</span>
+            </div>
+            <strong class="stat-value">{{ data.totalBookings | number }}</strong>
+            <span class="stat-caption">All reservations, including cancelled</span>
+          </mat-card>
+
+          <mat-card appearance="outlined" class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">Active hotels</span>
+              <span class="stat-mark mark-sand" aria-hidden="true">H</span>
+            </div>
+            <strong class="stat-value">{{ data.activeHotels | number }}</strong>
+            <span class="stat-caption">Currently available to guests</span>
+          </mat-card>
+
+          <mat-card appearance="outlined" class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-label">Active rooms</span>
+              <span class="stat-mark mark-blue" aria-hidden="true">R</span>
+            </div>
+            <strong class="stat-value">{{ data.activeRooms | number }}</strong>
+            <span class="stat-caption">In active hotels</span>
+          </mat-card>
+        </section>
+
+        <section class="insight-grid grid gap-4" aria-label="Occupancy and booking value">
+          <mat-card appearance="outlined" class="insight-card occupancy-card">
+            <div class="insight-heading">
+              <div>
+                <p class="card-eyebrow">LIVE INVENTORY</p>
+                <h2>Today's occupancy</h2>
+              </div>
+              <span class="quiet-badge">UTC day</span>
+            </div>
+            <div class="occupancy-content flex items-center gap-5">
+              <div
+                class="occupancy-ring"
+                [style.--rate]="data.occupancyRatePercent + '%'"
+                role="img"
+                [attr.aria-label]="data.occupancyRatePercent + ' percent occupancy'"
+              >
+                <div class="occupancy-ring-inner">
+                  <strong>{{ data.occupancyRatePercent | number: '1.0-0' }}%</strong>
+                  <span>occupied</span>
+                </div>
+              </div>
+              <div class="occupancy-copy">
+                <strong>
+                  {{ data.occupiedRoomsToday | number }}
+                  <span>of {{ data.activeRooms | number }} rooms</span>
+                </strong>
+                <p>Pending and confirmed stays currently reserve these rooms.</p>
+              </div>
+            </div>
+          </mat-card>
+
+          <mat-card appearance="outlined" class="insight-card value-card">
+            <div class="insight-heading">
+              <div>
+                <p class="card-eyebrow">CONFIRMED STAYS</p>
+                <h2>Booked value this month</h2>
+              </div>
+              <span class="value-calendar" aria-hidden="true">
+                {{ data.revenueMonth | dateOnly: 'month' }}
+              </span>
+            </div>
+            <strong class="value-amount">
+              {{ data.confirmedBookingValueThisMonth | number: '1.2-2' }}
+            </strong>
+            <p class="value-period">Check-ins during {{ data.revenueMonth | dateOnly: 'month' }}</p>
+            <div class="value-note">
+              Estimated booking value, not collected payments. Currency is not configured.
+            </div>
+          </mat-card>
+        </section>
+
+        <section class="recent-section">
+          <div class="section-heading">
+            <div>
+              <p class="card-eyebrow">LATEST ACTIVITY</p>
+              <h2>Recent bookings</h2>
+            </div>
+            <span class="record-count">{{ data.recentBookings.length }} shown</span>
+          </div>
+
+          <mat-card appearance="outlined" class="table-card">
+            @if (data.recentBookings.length === 0) {
+              <div class="empty-state">
+                <span class="empty-mark" aria-hidden="true">S</span>
+                <h3>No bookings yet</h3>
+                <p>New reservations will appear here as guests book their stays.</p>
+              </div>
+            } @else {
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Guest</th>
+                      <th scope="col">Property and room</th>
+                      <th scope="col">Stay dates</th>
+                      <th scope="col">Booking value</th>
+                      <th scope="col">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (booking of data.recentBookings; track booking.id) {
+                      <tr>
+                        <td>
+                          <div class="guest-cell">
+                            <span class="guest-avatar" aria-hidden="true">
+                              {{ booking.guestName.slice(0, 1).toUpperCase() }}
+                            </span>
+                            <div>
+                              <strong>{{ booking.guestName }}</strong>
+                              <small>Booking #{{ booking.id }}</small>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <strong class="property-name">{{ booking.hotelName }}</strong>
+                          <small class="cell-subtitle">Room {{ booking.roomNumber }}</small>
+                        </td>
+                        <td>
+                          <strong>{{ booking.checkIn | dateOnly }}</strong>
+                          <small class="cell-subtitle">
+                            to {{ booking.checkOut | dateOnly }}
+                          </small>
+                        </td>
+                        <td class="booking-value">
+                          {{ booking.totalPrice | number: '1.2-2' }}
+                        </td>
+                        <td>
+                          <span
+                            class="status-pill"
+                            [class.status-pending]="booking.status === 'Pending'"
+                            [class.status-confirmed]="booking.status === 'Confirmed'"
+                            [class.status-cancelled]="booking.status === 'Cancelled'"
+                          >
+                            <span class="status-dot" aria-hidden="true"></span>
+                            {{ booking.status }}
+                          </span>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </mat-card>
+        </section>
+      }
+
+      <footer class="page-footer">
+        <span>StayFlow management workspace</span>
+        <span>Dashboard data is scoped to the current API account.</span>
+      </footer>
+    </main>
+  </div>
+</div>
