@@ -41,7 +41,6 @@ export class LoginPage {
   });
   readonly isSubmitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
-  readonly currentYear = new Date().getFullYear();
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parameters) => {

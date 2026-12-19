@@ -1,6 +1,6 @@
 # StayFlow Angular Client
 
-The StayFlow management client is a standalone Angular application styled with Angular Material and Tailwind CSS. Its feature-oriented structure keeps dashboard data access and models with the dashboard UI. It provides Manager/Admin sign-in and a responsive dashboard backed by the StayFlow API.
+The StayFlow management client is a standalone Angular application styled with Angular Material and Tailwind CSS. Its feature-oriented structure keeps dashboard and hotel data access with their features. It provides Manager/Admin sign-in and a responsive management dashboard backed by the StayFlow API.
 
 ## Frontend structure
 
@@ -10,15 +10,31 @@ src/app/
     api/                 Shared API root
     auth/                Authentication state, route guard, and interceptor
   features/
-    auth/                Sign-in page and form
+    auth/                Manager/Admin sign-in page
     dashboard/
       data-access/       Dashboard HTTP service
       models/            Dashboard response types
       dashboard-page.*  Dashboard UI and feature styles
-  shared/                Reusable UI utilities, such as date-only formatting
+    hotels/
+      data-access/       Hotel HTTP service
+      models/            Hotel and pagination types
+      hotel-page.*       Searchable directory and management actions
+      hotel-form-dialog.* Create/edit reactive form
+    rooms/
+      data-access/       Room HTTP service
+      models/            Room and search types
+      room-page.*        Hotel-scoped inventory, filters, and management actions
+      room-form-dialog.* Create/edit reactive form
+  shared/
+    layout/              Reusable authenticated management shell
+    date-only.pipe.ts    Date-only formatting utility
 ```
 
 Keep feature-specific code inside its feature. Put cross-feature infrastructure in `core`, and place genuinely reusable UI utilities in `shared`.
+
+The dashboard, hotel management, and room inventory require a Manager or Admin account. Set up the local Development Manager credentials as described in the repository README.
+
+The Hotels and Rooms pages use the existing Manager/Admin-protected APIs for filtering, pagination, sorting, create/update, activation, and soft deactivation. Room inventory is scoped to an active hotel; deactivated properties and rooms retain their booking history.
 
 ## Run locally
 

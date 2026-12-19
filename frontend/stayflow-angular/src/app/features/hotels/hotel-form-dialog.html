@@ -1,0 +1,42 @@
+<h2 mat-dialog-title>{{ isEditing ? 'Edit hotel' : 'Add hotel' }}</h2>
+<mat-dialog-content>
+  <form id="hotel-details-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>Hotel name</mat-label>
+      <input matInput formControlName="name" maxlength="200" autocomplete="organization" />
+      @if (form.controls.name.hasError('required') && form.controls.name.touched) {
+        <mat-error>Enter a hotel name.</mat-error>
+      } @else if (form.controls.name.hasError('pattern') && form.controls.name.touched) {
+        <mat-error>Hotel name cannot contain only spaces.</mat-error>
+      } @else if (form.controls.name.hasError('maxlength') && form.controls.name.touched) {
+        <mat-error>Hotel name must be 200 characters or fewer.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Location</mat-label>
+      <input matInput formControlName="location" maxlength="300" autocomplete="address-level2" />
+      @if (form.controls.location.hasError('required') && form.controls.location.touched) {
+        <mat-error>Enter a hotel location.</mat-error>
+      } @else if (form.controls.location.hasError('pattern') && form.controls.location.touched) {
+        <mat-error>Location cannot contain only spaces.</mat-error>
+      } @else if (form.controls.location.hasError('maxlength') && form.controls.location.touched) {
+        <mat-error>Location must be 300 characters or fewer.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea matInput formControlName="description" maxlength="2000" rows="4"></textarea>
+      @if (form.controls.description.hasError('maxlength') && form.controls.description.touched) {
+        <mat-error>Description must be 2000 characters or fewer.</mat-error>
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-flat-button type="submit" form="hotel-details-form">
+    {{ isEditing ? 'Save changes' : 'Create hotel' }}
+  </button>
+</mat-dialog-actions>

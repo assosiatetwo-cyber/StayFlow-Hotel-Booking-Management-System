@@ -1,0 +1,205 @@
+<app-management-shell activeSection="hotels">
+  <main class="page-content hotel-page">
+    <section class="page-heading">
+      <div>
+        <p class="page-eyebrow">PROPERTY OPERATIONS</p>
+        <h1>Hotels</h1>
+        <p class="page-description">Manage your properties and the details guests see.</p>
+      </div>
+      <button mat-flat-button type="button" (click)="openCreateDialog()" [disabled]="isSaving()">
+        Add hotel
+      </button>
+    </section>
+
+    @if (actionError(); as message) {
+      <div class="feedback-message feedback-error" role="alert">{{ message }}</div>
+    }
+    @if (notice(); as message) {
+      <div class="feedback-message feedback-success" role="status">{{ message }}</div>
+    }
+
+    <section class="filter-panel" aria-label="Search hotels">
+      <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+        <mat-form-field appearance="outline">
+          <mat-label>Search hotels</mat-label>
+          <input
+            matInput
+            formControlName="search"
+            maxlength="200"
+            placeholder="Name or description"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Location</mat-label>
+          <input
+            matInput
+            formControlName="location"
+            maxlength="300"
+            placeholder="City or address"
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Sort by</mat-label>
+          <mat-select formControlName="sortBy">
+            <mat-option value="Name">Hotel name</mat-option>
+            <mat-option value="Location">Location</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Direction</mat-label>
+          <mat-select formControlName="sortDirection">
+            <mat-option value="ascending">Ascending</mat-option>
+            <mat-option value="descending">Descending</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="filter-actions">
+          <button mat-flat-button type="submit" [disabled]="isLoading()">Apply filters</button>
+          <button mat-button type="button" (click)="clearFilters()" [disabled]="isLoading()">
+            Clear
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="results-section" aria-label="Hotel results">
+      <div class="section-heading">
+        <div>
+          <p class="card-eyebrow">HOTEL DIRECTORY</p>
+          <h2>All hotels</h2>
+        </div>
+        @if (!isLoading() && !loadError()) {
+          <span class="record-count">{{ totalCount() }} total</span>
+        }
+      </div>
+
+      @if (isLoading()) {
+        <div class="state-panel loading-state" aria-live="polite">
+          <mat-spinner diameter="36" aria-label="Loading hotels"></mat-spinner>
+          <p>Loading hotel directory…</p>
+        </div>
+      } @else if (loadError(); as message) {
+        <div class="state-panel error-state" role="alert">
+          <h2>Hotels unavailable</h2>
+          <p>{{ message }}</p>
+          <button mat-stroked-button type="button" (click)="applyFilters()">Try again</button>
+        </div>
+      } @else if (hotels().length === 0) {
+        <div class="state-panel empty-state">
+          <span class="empty-mark" aria-hidden="true">H</span>
+          <h2>No hotels found</h2>
+          <p>Try changing your search, or add a hotel to start building your directory.</p>
+          <button mat-stroked-button type="button" (click)="openCreateDialog()">Add a hotel</button>
+        </div>
+      } @else {
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Hotel</th>
+                  <th scope="col">Location</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (hotel of hotels(); track hotel.id) {
+                  <tr>
+                    <td>
+                      <strong class="hotel-name">{{ hotel.name }}</strong>
+                      <small class="hotel-description">
+                        {{ hotel.description || 'No description provided' }}
+                      </small>
+                    </td>
+                    <td>{{ hotel.location }}</td>
+                    <td>
+                      <span class="status-pill" [class.status-inactive]="!hotel.isActive">
+                        <span class="status-dot" aria-hidden="true"></span>
+                        {{ hotel.isActive ? 'Active' : 'Inactive' }}
+                      </span>
+                    </td>
+                    <td class="actions-cell">
+                      @if (confirmingDeactivationId() === hotel.id) {
+                        <div
+                          class="deactivation-confirm"
+                          role="group"
+                          [attr.aria-label]="'Confirm deactivation for ' + hotel.name"
+                        >
+                          <span>Deactivate {{ hotel.name }}?</span>
+                          <button
+                            mat-button
+                            type="button"
+                            (click)="confirmDeactivation(hotel)"
+                            [disabled]="isSaving()"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            mat-button
+                            type="button"
+                            (click)="cancelDeactivation()"
+                            [disabled]="isSaving()"
+                          >
+                            Keep active
+                          </button>
+                        </div>
+                      } @else {
+                        <button
+                          mat-button
+                          type="button"
+                          (click)="openEditDialog(hotel)"
+                          [disabled]="isSaving()"
+                        >
+                          Edit
+                        </button>
+                        @if (hotel.isActive) {
+                          <button
+                            mat-button
+                            type="button"
+                            class="deactivate-button"
+                            (click)="requestDeactivation(hotel)"
+                            [disabled]="isSaving()"
+                          >
+                            Deactivate
+                          </button>
+                        } @else {
+                          <button
+                            mat-button
+                            type="button"
+                            (click)="activateHotel(hotel)"
+                            [disabled]="isSaving()"
+                          >
+                            Activate
+                          </button>
+                        }
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <mat-paginator
+            aria-label="Hotel directory pages"
+            [length]="totalCount()"
+            [pageIndex]="pageIndex()"
+            [pageSize]="pageSize()"
+            [pageSizeOptions]="pageSizeOptions"
+            [disabled]="isLoading() || isSaving()"
+            showFirstLastButtons
+            (page)="changePage($event)"
+          />
+        </div>
+      }
+    </section>
+
+    <footer class="page-footer">
+      <span>StayFlow management workspace</span>
+      <span>Deactivated hotels are retained with their room and booking history.</span>
+    </footer>
+  </main>
+</app-management-shell>

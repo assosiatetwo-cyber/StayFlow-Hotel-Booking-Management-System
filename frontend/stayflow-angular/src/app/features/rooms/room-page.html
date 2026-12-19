@@ -1,0 +1,308 @@
+<app-management-shell activeSection="rooms">
+  <main class="page-content room-page">
+    <section class="page-heading">
+      <div>
+        <p class="page-eyebrow">PROPERTY OPERATIONS</p>
+        <h1>Room inventory</h1>
+        <p class="page-description">Manage room types, guest capacity, and nightly rates.</p>
+      </div>
+      <button
+        mat-flat-button
+        type="button"
+        (click)="openCreateDialog()"
+        [disabled]="!selectedHotel() || isSaving()"
+      >
+        Add room
+      </button>
+    </section>
+
+    @if (actionError(); as message) {
+      <div class="feedback-message feedback-error" role="alert">{{ message }}</div>
+    }
+    @if (notice(); as message) {
+      <div class="feedback-message feedback-success" role="status">{{ message }}</div>
+    }
+
+    <section class="property-picker" aria-label="Select a hotel">
+      <div class="property-copy">
+        <p class="card-eyebrow">PROPERTY</p>
+        <h2>{{ selectedHotel()?.name ?? 'Choose a hotel' }}</h2>
+        <p>
+          {{
+            selectedHotel()?.location ??
+              'Search your active properties to view and manage their rooms.'
+          }}
+        </p>
+      </div>
+      <mat-form-field appearance="outline">
+        <mat-label>Find a hotel</mat-label>
+        <input
+          matInput
+          [formControl]="hotelSearchControl"
+          [matAutocomplete]="hotelAutocomplete"
+          maxlength="200"
+          placeholder="Search by name, location, or description"
+          autocomplete="off"
+        />
+        <mat-autocomplete
+          #hotelAutocomplete="matAutocomplete"
+          [displayWith]="displayHotel"
+          (optionSelected)="selectHotel($event.option.value)"
+        >
+          @for (hotel of hotels(); track hotel.id) {
+            <mat-option [value]="hotel">{{ hotel.name }} · {{ hotel.location }}</mat-option>
+          } @empty {
+            @if (!isLoadingHotels() && !hotelLoadError()) {
+              <mat-option disabled>No active hotels match this search.</mat-option>
+            }
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+      @if (selectedHotel()) {
+        <button mat-button type="button" (click)="clearHotelSelection()">Change hotel</button>
+      }
+      @if (isLoadingHotels()) {
+        <mat-spinner diameter="22" aria-label="Searching hotels"></mat-spinner>
+      }
+    </section>
+
+    @if (hotelLoadError(); as message) {
+      <div class="state-panel error-state" role="alert">
+        <h2>Hotels unavailable</h2>
+        <p>{{ message }}</p>
+        <button mat-stroked-button type="button" (click)="retryHotelSearch()">Try again</button>
+      </div>
+    } @else if (!isLoadingHotels() && hotels().length === 0 && !selectedHotel()) {
+      <div class="state-panel empty-state">
+        <span class="empty-mark" aria-hidden="true">H</span>
+        <h2>No active hotels found</h2>
+        <p>Create or activate a hotel before managing its room inventory.</p>
+        <a mat-stroked-button routerLink="/hotels">Go to hotels</a>
+      </div>
+    }
+
+    @if (selectedHotel()) {
+      <section class="filter-panel" aria-label="Filter rooms">
+        <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+          <mat-form-field appearance="outline">
+            <mat-label>Room type</mat-label>
+            <mat-select formControlName="type">
+              <mat-option value="">All types</mat-option>
+              @for (roomType of roomTypes; track roomType) {
+                <mat-option [value]="roomType">{{ roomType }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Minimum guests</mat-label>
+            <input matInput type="number" formControlName="minimumCapacity" min="1" step="1" />
+            @if (
+              filterForm.controls.minimumCapacity.hasError('min') &&
+              filterForm.controls.minimumCapacity.touched
+            ) {
+              <mat-error>Capacity must be at least one.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Maximum guests</mat-label>
+            <input matInput type="number" formControlName="maximumCapacity" min="1" step="1" />
+            @if (
+              filterForm.controls.maximumCapacity.hasError('min') &&
+              filterForm.controls.maximumCapacity.touched
+            ) {
+              <mat-error>Capacity must be at least one.</mat-error>
+            } @else if (
+              filterForm.hasError('capacityRange') &&
+              (filterForm.controls.minimumCapacity.touched ||
+                filterForm.controls.maximumCapacity.touched)
+            ) {
+              <mat-error>Maximum guests must be at least minimum guests.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Minimum nightly price</mat-label>
+            <input matInput type="number" formControlName="minimumPrice" min="0" step="0.01" />
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Maximum nightly price</mat-label>
+            <input matInput type="number" formControlName="maximumPrice" min="0" step="0.01" />
+            @if (
+              filterForm.hasError('priceRange') &&
+              (filterForm.controls.minimumPrice.touched || filterForm.controls.maximumPrice.touched)
+            ) {
+              <mat-error>Maximum price must be at least minimum price.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Sort by</mat-label>
+            <mat-select formControlName="sortBy">
+              <mat-option value="RoomNumber">Room number</mat-option>
+              <mat-option value="Capacity">Guest capacity</mat-option>
+              <mat-option value="PricePerNight">Nightly price</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Direction</mat-label>
+            <mat-select formControlName="sortDirection">
+              <mat-option value="ascending">Ascending</mat-option>
+              <mat-option value="descending">Descending</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <div class="filter-actions">
+            <button mat-flat-button type="submit" [disabled]="isLoading()">Apply filters</button>
+            <button mat-button type="button" (click)="clearFilters()" [disabled]="isLoading()">
+              Clear
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="results-section" aria-label="Room inventory results">
+        <div class="section-heading">
+          <div>
+            <p class="card-eyebrow">ROOM DIRECTORY</p>
+            <h2>{{ selectedHotel()?.name }} rooms</h2>
+          </div>
+          @if (!isLoading() && !loadError()) {
+            <span class="record-count">{{ totalCount() }} total</span>
+          }
+        </div>
+
+        @if (isLoading()) {
+          <div class="state-panel loading-state" aria-live="polite">
+            <mat-spinner diameter="36" aria-label="Loading rooms"></mat-spinner>
+            <p>Loading room inventory…</p>
+          </div>
+        } @else if (loadError(); as message) {
+          <div class="state-panel error-state" role="alert">
+            <h2>Rooms unavailable</h2>
+            <p>{{ message }}</p>
+            <button mat-stroked-button type="button" (click)="retryRooms()">Try again</button>
+          </div>
+        } @else if (rooms().length === 0) {
+          <div class="state-panel empty-state">
+            <span class="empty-mark" aria-hidden="true">R</span>
+            <h2>No rooms found</h2>
+            <p>Adjust your filters or add a room to this property.</p>
+            <button mat-stroked-button type="button" (click)="openCreateDialog()">
+              Add a room
+            </button>
+          </div>
+        } @else {
+          <div class="table-card">
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Room</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Capacity</th>
+                    <th scope="col">Price / night</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (room of rooms(); track room.id) {
+                    <tr>
+                      <td>
+                        <strong class="room-number">{{ room.roomNumber }}</strong>
+                      </td>
+                      <td>{{ room.type }}</td>
+                      <td>{{ room.capacity }} guests</td>
+                      <td>{{ room.pricePerNight | number: '1.2-2' }}</td>
+                      <td>
+                        <span class="status-pill" [class.status-inactive]="!room.isActive">
+                          <span class="status-dot" aria-hidden="true"></span>
+                          {{ room.isActive ? 'Active' : 'Inactive' }}
+                        </span>
+                      </td>
+                      <td class="actions-cell">
+                        @if (confirmingDeactivationId() === room.id) {
+                          <div
+                            class="deactivation-confirm"
+                            role="group"
+                            [attr.aria-label]="'Confirm deactivation for room ' + room.roomNumber"
+                          >
+                            <span>Deactivate {{ room.roomNumber }}?</span>
+                            <button
+                              mat-button
+                              type="button"
+                              (click)="confirmDeactivation(room)"
+                              [disabled]="isSaving()"
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              mat-button
+                              type="button"
+                              (click)="cancelDeactivation()"
+                              [disabled]="isSaving()"
+                            >
+                              Keep active
+                            </button>
+                          </div>
+                        } @else {
+                          <button
+                            mat-button
+                            type="button"
+                            (click)="openEditDialog(room)"
+                            [disabled]="isSaving()"
+                          >
+                            Edit
+                          </button>
+                          @if (room.isActive) {
+                            <button
+                              mat-button
+                              type="button"
+                              class="deactivate-button"
+                              (click)="requestDeactivation(room)"
+                              [disabled]="isSaving()"
+                            >
+                              Deactivate
+                            </button>
+                          } @else {
+                            <button
+                              mat-button
+                              type="button"
+                              (click)="activateRoom(room)"
+                              [disabled]="isSaving()"
+                            >
+                              Activate
+                            </button>
+                          }
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <mat-paginator
+              aria-label="Room inventory pages"
+              [length]="totalCount()"
+              [pageIndex]="pageIndex()"
+              [pageSize]="pageSize()"
+              [pageSizeOptions]="pageSizeOptions"
+              [disabled]="isLoading() || isSaving()"
+              showFirstLastButtons
+              (page)="changePage($event)"
+            />
+          </div>
+        }
+      </section>
+    }
+
+    <footer class="page-footer">
+      <span>StayFlow management workspace</span>
+      <span>Deactivated rooms are retained with their booking history.</span>
+    </footer>
+  </main>
+</app-management-shell>

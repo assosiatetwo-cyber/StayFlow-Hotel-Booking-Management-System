@@ -1,0 +1,16 @@
+form {
+  display: grid;
+  gap: 8px;
+  min-width: min(440px, calc(100vw - 80px));
+  padding-top: 8px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+@media (max-width: 520px) {
+  form {
+    min-width: 0;
+  }
+}

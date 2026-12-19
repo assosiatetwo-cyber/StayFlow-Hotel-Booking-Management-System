@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+mat-dialog-content form {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.room-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .room-form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

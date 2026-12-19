@@ -1,0 +1,95 @@
+<div class="dashboard-shell grid min-h-screen">
+  <aside class="sidebar flex flex-col">
+    <a class="brand-lockup" routerLink="/dashboard" aria-label="StayFlow dashboard">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M7 25V12.5L16 7l9 5.5V25H7Z" />
+          <path d="M12 25v-7h8v7M11 13h.01M16 13h.01M21 13h.01" />
+        </svg>
+      </span>
+      <span>StayFlow</span>
+    </a>
+
+    <div class="workspace-label">
+      <span class="workspace-label-text">WORKSPACE</span>
+      <span class="workspace-indicator" aria-hidden="true"></span>
+    </div>
+
+    <nav class="primary-nav" aria-label="Main navigation">
+      <a
+        class="nav-item"
+        [class.is-active]="activeSection() === 'overview'"
+        routerLink="/dashboard"
+        [attr.aria-current]="activeSection() === 'overview' ? 'page' : null"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="4" width="6" height="6" rx="1" />
+          <rect x="14" y="4" width="6" height="6" rx="1" />
+          <rect x="4" y="14" width="6" height="6" rx="1" />
+          <rect x="14" y="14" width="6" height="6" rx="1" />
+        </svg>
+        <span>Overview</span>
+      </a>
+      <a
+        class="nav-item"
+        [class.is-active]="activeSection() === 'hotels'"
+        routerLink="/hotels"
+        [attr.aria-current]="activeSection() === 'hotels' ? 'page' : null"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 20V7l8-4 8 4v13M2 20h20M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 20v-3h4v3" />
+        </svg>
+        <span>Hotels</span>
+      </a>
+      <a
+        class="nav-item"
+        [class.is-active]="activeSection() === 'rooms'"
+        routerLink="/rooms"
+        [attr.aria-current]="activeSection() === 'rooms' ? 'page' : null"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 19V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10M3 15h18M6 7V5m12 2V5M7 19v2m10-2v2" />
+        </svg>
+        <span>Rooms</span>
+      </a>
+      <button class="nav-item" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="5" width="16" height="16" rx="2" />
+          <path d="M8 3v4m8-4v4M4 10h16M8 14h3m-3 3h7" />
+        </svg>
+        <span>Bookings</span>
+        <span class="nav-coming">Soon</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-mark" aria-hidden="true">S</div>
+      <div>
+        <p>Property operations</p>
+        <span>Management workspace</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-column">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span>Workspace</span>
+        <span class="breadcrumb-separator" aria-hidden="true">/</span>
+        <strong>{{ sectionTitle() }}</strong>
+      </div>
+      <div class="account-area">
+        <div class="account-avatar" aria-hidden="true">{{ initials() }}</div>
+        <div class="account-copy">
+          <span>{{ displayName() }}</span>
+          <small>Management</small>
+        </div>
+        <button mat-button type="button" class="sign-out-button" (click)="logout()">
+          Sign out
+        </button>
+      </div>
+    </header>
+
+    <ng-content></ng-content>
+  </div>
+</div>

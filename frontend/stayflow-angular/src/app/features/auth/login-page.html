@@ -35,7 +35,6 @@
       @if (errorMessage(); as message) {
         <div class="form-alert" role="alert">{{ message }}</div>
       }
-
       <form class="grid gap-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Work email</mat-label>
@@ -76,13 +75,6 @@
           }
         </button>
       </form>
-
-      <p class="account-note">Management access is provisioned by your administrator.</p>
     </div>
-
-    <footer class="form-footer">
-      <span>© {{ currentYear }} StayFlow</span>
-      <span>Secure management access</span>
-    </footer>
   </section>
 </main>
