@@ -25,6 +25,10 @@ src/app/
       models/            Room and search types
       room-page.*        Hotel-scoped inventory, filters, and management actions
       room-form-dialog.* Create/edit reactive form
+    bookings/
+      data-access/       Booking search and lifecycle HTTP service
+      models/            Booking and search types
+      booking-page.*     Management register and status actions
   shared/
     layout/              Reusable authenticated management shell
     date-only.pipe.ts    Date-only formatting utility
@@ -32,9 +36,9 @@ src/app/
 
 Keep feature-specific code inside its feature. Put cross-feature infrastructure in `core`, and place genuinely reusable UI utilities in `shared`.
 
-The dashboard, hotel management, and room inventory require a Manager or Admin account. Set up the local Development Manager credentials as described in the repository README.
+The dashboard, hotel management, room inventory, and booking register require a Manager or Admin account. Set up the local Development Manager credentials as described in the repository README.
 
-The Hotels and Rooms pages use the existing Manager/Admin-protected APIs for filtering, pagination, sorting, create/update, activation, and soft deactivation. Room inventory is scoped to an active hotel; deactivated properties and rooms retain their booking history.
+The Hotels and Rooms pages use the existing Manager/Admin-protected APIs for filtering, pagination, sorting, create/update, activation, and soft deactivation. Room inventory is scoped to an active hotel; deactivated properties and rooms retain their booking history. The Bookings page uses the management search API and exposes only the booking transitions allowed by the backend.
 
 ## Run locally
 

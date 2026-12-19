@@ -52,14 +52,18 @@
         </svg>
         <span>Rooms</span>
       </a>
-      <button class="nav-item" type="button" disabled>
+      <a
+        class="nav-item"
+        [class.is-active]="activeSection() === 'bookings'"
+        routerLink="/bookings"
+        [attr.aria-current]="activeSection() === 'bookings' ? 'page' : null"
+      >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <rect x="4" y="5" width="16" height="16" rx="2" />
           <path d="M8 3v4m8-4v4M4 10h16M8 14h3m-3 3h7" />
         </svg>
         <span>Bookings</span>
-        <span class="nav-coming">Soon</span>
-      </button>
+      </a>
     </nav>
 
     <div class="sidebar-footer">

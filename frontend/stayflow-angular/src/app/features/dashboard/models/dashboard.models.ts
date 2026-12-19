@@ -1,4 +1,6 @@
-export type BookingStatus = 'Pending' | 'Confirmed' | 'Cancelled';
+import type { BookingStatus } from '../../../core/models/booking-status.model';
+
+export type { BookingStatus } from '../../../core/models/booking-status.model';
 
 export interface RecentBooking {
   id: number;

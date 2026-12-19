@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from '../../core/auth/auth.service';
 
-export type ManagementSection = 'overview' | 'hotels' | 'rooms';
+export type ManagementSection = 'overview' | 'hotels' | 'rooms' | 'bookings';
 
 @Component({
   selector: 'app-management-shell',
@@ -32,6 +32,8 @@ export class ManagementShell {
         return 'Hotels';
       case 'rooms':
         return 'Rooms';
+      case 'bookings':
+        return 'Bookings';
     }
   });
 

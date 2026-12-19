@@ -22,6 +22,12 @@ export const routes: Routes = [
     canActivate: [managementGuard],
     loadComponent: () => import('./features/rooms/room-page').then((module) => module.RoomPage),
   },
+  {
+    path: 'bookings',
+    canActivate: [managementGuard],
+    loadComponent: () =>
+      import('./features/bookings/booking-page').then((module) => module.BookingPage),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   { path: '**', redirectTo: 'dashboard' },
 ];

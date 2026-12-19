@@ -1,0 +1,266 @@
+<app-management-shell activeSection="bookings">
+  <main class="page-content booking-page">
+    <section class="page-heading">
+      <div>
+        <p class="page-eyebrow">GUEST OPERATIONS</p>
+        <h1>Bookings</h1>
+        <p class="page-description">
+          Review guest stays, confirm pending reservations, and manage cancellations.
+        </p>
+      </div>
+    </section>
+
+    @if (actionError(); as message) {
+      <div class="feedback-message feedback-error" role="alert">{{ message }}</div>
+    }
+    @if (notice(); as message) {
+      <div class="feedback-message feedback-success" role="status">{{ message }}</div>
+    }
+
+    <section class="filter-panel" aria-label="Filter bookings">
+      <form [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+        <mat-form-field appearance="outline">
+          <mat-label>Guest ID</mat-label>
+          <input
+            matInput
+            type="number"
+            formControlName="guestId"
+            min="1"
+            max="2147483647"
+            step="1"
+          />
+          @if (filterForm.controls.guestId.hasError('min') && filterForm.controls.guestId.touched) {
+            <mat-error>Guest ID must be positive.</mat-error>
+          } @else if (
+            filterForm.controls.guestId.hasError('max') && filterForm.controls.guestId.touched
+          ) {
+            <mat-error>Guest ID is outside the supported range.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Room ID</mat-label>
+          <input
+            matInput
+            type="number"
+            formControlName="roomId"
+            min="1"
+            max="2147483647"
+            step="1"
+          />
+          @if (filterForm.controls.roomId.hasError('min') && filterForm.controls.roomId.touched) {
+            <mat-error>Room ID must be positive.</mat-error>
+          } @else if (
+            filterForm.controls.roomId.hasError('max') && filterForm.controls.roomId.touched
+          ) {
+            <mat-error>Room ID is outside the supported range.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="">All statuses</mat-option>
+            @for (status of statuses; track status) {
+              <mat-option [value]="status">{{ status }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Check-in from</mat-label>
+          <input matInput type="date" formControlName="checkInFrom" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Check-in to</mat-label>
+          <input matInput type="date" formControlName="checkInTo" />
+          @if (
+            filterForm.hasError('checkInRange') &&
+            (filterForm.controls.checkInFrom.touched || filterForm.controls.checkInTo.touched)
+          ) {
+            <mat-error>End date must be on or after the start date.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Sort by</mat-label>
+          <mat-select formControlName="sortBy">
+            <mat-option value="CheckIn">Check-in date</mat-option>
+            <mat-option value="CheckOut">Check-out date</mat-option>
+            <mat-option value="Status">Status</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Direction</mat-label>
+          <mat-select formControlName="sortDirection">
+            <mat-option value="ascending">Ascending</mat-option>
+            <mat-option value="descending">Descending</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div class="filter-actions">
+          <button mat-flat-button type="submit" [disabled]="isLoading()">Apply filters</button>
+          <button mat-button type="button" (click)="clearFilters()" [disabled]="isLoading()">
+            Clear
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="results-section" aria-label="Booking search results">
+      <div class="section-heading">
+        <div>
+          <p class="card-eyebrow">RESERVATION REGISTER</p>
+          <h2>All bookings</h2>
+        </div>
+        @if (!isLoading() && !loadError()) {
+          <span class="record-count">{{ totalCount() }} total</span>
+        }
+      </div>
+
+      @if (isLoading()) {
+        <div class="state-panel loading-state" aria-live="polite">
+          <mat-spinner diameter="36" aria-label="Loading bookings"></mat-spinner>
+          <p>Loading booking register…</p>
+        </div>
+      } @else if (loadError(); as message) {
+        <div class="state-panel error-state" role="alert">
+          <h2>Bookings unavailable</h2>
+          <p>{{ message }}</p>
+          <button mat-stroked-button type="button" (click)="retrySearch()">Try again</button>
+        </div>
+      } @else if (bookings().length === 0) {
+        <div class="state-panel empty-state">
+          <span class="empty-mark" aria-hidden="true">B</span>
+          <h2>No bookings found</h2>
+          <p>Try changing your filters. New guest reservations will appear here.</p>
+          <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+        </div>
+      } @else {
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Booking</th>
+                  <th scope="col">Guest / room</th>
+                  <th scope="col">Stay dates</th>
+                  <th scope="col">Nights</th>
+                  <th scope="col">Nightly price</th>
+                  <th scope="col">Total</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (booking of bookings(); track booking.id) {
+                  <tr>
+                    <td>
+                      <strong class="booking-number">#{{ booking.id }}</strong>
+                    </td>
+                    <td>
+                      <strong class="identity-cell">Guest #{{ booking.guestId }}</strong>
+                      <small class="cell-subtitle">Room #{{ booking.roomId }}</small>
+                    </td>
+                    <td>
+                      <strong>{{ booking.checkIn | dateOnly }}</strong>
+                      <small class="cell-subtitle">to {{ booking.checkOut | dateOnly }}</small>
+                    </td>
+                    <td>{{ booking.nights }}</td>
+                    <td>{{ booking.pricePerNight | number: '1.2-2' }}</td>
+                    <td class="booking-total">{{ booking.totalPrice | number: '1.2-2' }}</td>
+                    <td>
+                      <span
+                        class="status-pill"
+                        [class.status-pending]="booking.status === 'Pending'"
+                        [class.status-confirmed]="booking.status === 'Confirmed'"
+                        [class.status-cancelled]="booking.status === 'Cancelled'"
+                      >
+                        <span class="status-dot" aria-hidden="true"></span>
+                        {{ booking.status }}
+                      </span>
+                    </td>
+                    <td class="actions-cell">
+                      @if (confirmingCancellationId() === booking.id) {
+                        <div
+                          class="cancellation-confirm"
+                          role="group"
+                          [attr.aria-label]="'Confirm cancellation for booking ' + booking.id"
+                        >
+                          <span>Cancel booking #{{ booking.id }}?</span>
+                          <button
+                            mat-button
+                            type="button"
+                            (click)="cancelBooking(booking)"
+                            [disabled]="actionInProgressId() !== null"
+                          >
+                            Confirm
+                          </button>
+                          <button
+                            mat-button
+                            type="button"
+                            (click)="cancelCancellation()"
+                            [disabled]="actionInProgressId() !== null"
+                          >
+                            Keep
+                          </button>
+                        </div>
+                      } @else {
+                        @if (booking.status === 'Pending') {
+                          <button
+                            mat-button
+                            type="button"
+                            (click)="confirmBooking(booking)"
+                            [disabled]="actionInProgressId() !== null"
+                          >
+                            Confirm
+                          </button>
+                        }
+                        @if (booking.status !== 'Cancelled') {
+                          <button
+                            mat-button
+                            type="button"
+                            class="cancel-button"
+                            (click)="requestCancellation(booking)"
+                            [disabled]="actionInProgressId() !== null"
+                          >
+                            Cancel
+                          </button>
+                        }
+                        @if (actionInProgressId() === booking.id) {
+                          <mat-spinner
+                            diameter="18"
+                            [attr.aria-label]="'Updating booking ' + booking.id"
+                          />
+                        }
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <mat-paginator
+            aria-label="Booking register pages"
+            [length]="totalCount()"
+            [pageIndex]="pageIndex()"
+            [pageSize]="pageSize()"
+            [pageSizeOptions]="pageSizeOptions"
+            [disabled]="isLoading() || actionInProgressId() !== null"
+            showFirstLastButtons
+            (page)="changePage($event)"
+          />
+        </div>
+      }
+    </section>
+
+    <footer class="page-footer">
+      <span>StayFlow management workspace</span>
+      <span
+        >Booking prices are shown without a currency code because currency is not configured.</span
+      >
+    </footer>
+  </main>
+</app-management-shell>
