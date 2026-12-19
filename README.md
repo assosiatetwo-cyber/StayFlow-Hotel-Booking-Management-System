@@ -62,11 +62,11 @@ PostgreSQL enforces non-overlapping active reservations with a GiST exclusion co
 
 ## Implementation status
 
-The repository includes the .NET 10 solution, domain model, validated application booking workflow, EF Core persistence mappings, Identity account tables, repository implementations, an initial PostgreSQL migration, and booking create/read API endpoints. Hotel, room, booking, and Identity account IDs are database-generated integers. Authentication, hotel/room management endpoints, and the Angular application remain planned implementation areas.
+The repository includes the .NET 10 solution, domain model, validated application booking workflow, EF Core persistence mappings, ASP.NET Core Identity registration and login, JWT bearer authentication, role-based authorization, repository implementations, an initial PostgreSQL migration, and booking create/read API endpoints. Hotel, room, booking, and Identity account IDs are database-generated integers. Hotel/room management endpoints and the Angular application remain planned implementation areas.
 
-The current booking create endpoint accepts a guest ID in its request body for development. Once authentication is implemented, the guest ID must come from the authenticated user rather than client input.
+Public registration creates a Customer account only; it never accepts a role from the client. Passwords must be at least 12 characters and include uppercase, lowercase, numeric, and non-alphanumeric characters. Admin, Manager, and Customer roles are initialized at startup. Failed login attempts are rate-limited through Identity lockout settings. Booking creation derives its guest ID from the authenticated JWT, and customers can only read their own bookings; managers and administrators can read any booking.
 
-In the Development environment, API startup idempotently creates a sample hotel, room, and guest if they do not already exist. Their database-generated IDs are printed in the API startup log. The sample guest has no password and cannot sign in; it exists only to exercise booking persistence until registration and authentication are implemented. No sample records are created outside Development.
+In the Development environment, API startup idempotently creates a sample hotel, room, and guest if they do not already exist. Their database-generated IDs are printed in the API startup log. The sample guest has no password and cannot sign in; register a customer through `POST /api/auth/register` to test authenticated booking. No sample hotel, room, or guest records are created outside Development.
 
 ## Database setup
 
@@ -79,7 +79,18 @@ dotnet user-secrets init --project .\backend\StayFlow.API\StayFlow.API.csproj
 dotnet user-secrets set "ConnectionStrings:StayFlow" "Host=localhost;Port=5432;Database=stayflow;Username=<your-user>;Password=<your-local-password>" --project .\backend\StayFlow.API\StayFlow.API.csproj
 ```
 
-No database credentials should be committed to source control.
+Generate and store a local JWT signing key in User Secrets as well:
+
+```powershell
+$jwtBytes = New-Object byte[] 64
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($jwtBytes)
+$rng.Dispose()
+$jwtKey = [Convert]::ToBase64String($jwtBytes)
+dotnet user-secrets set "Jwt:SigningKey" $jwtKey --project .\backend\StayFlow.API\StayFlow.API.csproj | Out-Null
+```
+
+The API requires a signing key of at least 32 bytes and issues access tokens for 60 minutes by default. Do not commit database credentials or JWT signing keys; use your deployment platform's secret manager outside local development.
 
 Restore the repository-local EF tool and apply the migration:
 
@@ -105,4 +116,4 @@ Run the API with the Development launch profile so it can load User Secrets:
 dotnet run --project .\backend\StayFlow.API\StayFlow.API.csproj --launch-profile http
 ```
 
-The API root returns service information and `/openapi/v1.json` serves the OpenAPI document in Development. Booking requests are documented in `backend/StayFlow.API/StayFlow.API.http`; use existing room and guest IDs after applying the database migration.
+The API root returns service information and `/openapi/v1.json` serves the OpenAPI document in Development. Authentication and booking requests are documented in `backend/StayFlow.API/StayFlow.API.http`. Register a Customer and log in to receive a token before calling protected booking endpoints; use the sample room ID printed at startup.

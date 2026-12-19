@@ -10,34 +10,69 @@ Accept: application/json
 
 ###
 
-@roomId = 1
-@guestId = 1
-@bookingId = 1
-
-### Create a booking using the sample IDs printed at API startup
-POST {{StayFlowApiHostAddress}}/api/bookings
+# Register once; change the email address to create another test account.
+# Passwords must be at least 12 characters with uppercase, lowercase, a digit, and a symbol.
+# @name registerCustomer
+POST {{StayFlowApiHostAddress}}/api/auth/register
 Content-Type: application/json
 
 {
-  "roomId": "{{roomId}}",
-  "guestId": "{{guestId}}",
+  "displayName": "StayFlow Demo Customer",
+  "email": "customer@example.com",
+  "password": "StayFlowDemo!2026"
+}
+
+###
+
+# @name loginCustomer
+POST {{StayFlowApiHostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "customer@example.com",
+  "password": "StayFlowDemo!2026"
+}
+
+###
+
+@accessToken = {{loginCustomer.response.body.$.accessToken}}
+@roomId = 1
+@bookingId = 1
+
+### Get the authenticated account
+GET {{StayFlowApiHostAddress}}/api/auth/me
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+### Create a booking as the authenticated customer; the guest ID comes from the token
+POST {{StayFlowApiHostAddress}}/api/bookings
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "roomId": {{roomId}},
   "checkIn": "2028-01-10",
   "checkOut": "2028-01-13"
 }
 
+###
+
 ### Get a booking (replace bookingId with the ID returned by create)
 GET {{StayFlowApiHostAddress}}/api/bookings/{{bookingId}}
+Authorization: Bearer {{accessToken}}
 Accept: application/json
 
 ###
 
 ### Example validation error: check-out must be after check-in
 POST {{StayFlowApiHostAddress}}/api/bookings
+Authorization: Bearer {{accessToken}}
 Content-Type: application/json
 
 {
-  "roomId": "{{roomId}}",
-  "guestId": "{{guestId}}",
-  "checkIn": "2027-01-13",
-  "checkOut": "2027-01-10"
+  "roomId": {{roomId}},
+  "checkIn": "2028-01-13",
+  "checkOut": "2028-01-10"
 }

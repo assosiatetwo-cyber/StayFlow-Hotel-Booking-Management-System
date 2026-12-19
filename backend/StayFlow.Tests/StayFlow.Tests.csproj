@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\StayFlow.Domain\StayFlow.Domain.csproj" />
     <ProjectReference Include="..\StayFlow.Application\StayFlow.Application.csproj" />
+    <ProjectReference Include="..\StayFlow.API\StayFlow.API.csproj" />
   </ItemGroup>
 
 </Project>

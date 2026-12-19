@@ -9,10 +9,6 @@ public sealed record CreateBookingApiRequest
     [Range(1, int.MaxValue)]
     public required int RoomId { get; init; }
 
-    /// <summary>Identifier of the guest making the reservation.</summary>
-    [Range(1, int.MaxValue)]
-    public required int GuestId { get; init; }
-
     /// <summary>First night of the stay, in the hotel's local calendar.</summary>
     [Required]
     public required DateOnly CheckIn { get; init; }
