@@ -62,11 +62,11 @@ PostgreSQL enforces non-overlapping active reservations with a GiST exclusion co
 
 ## Implementation status
 
-The repository includes the .NET 10 solution, domain model, validated application booking workflow, EF Core persistence mappings, ASP.NET Core Identity registration and login, JWT bearer authentication, role-based authorization, hotel and room management endpoints, repository implementations, and PostgreSQL migrations. Hotel, room, booking, and Identity account IDs are database-generated integers. The Angular application remains planned implementation work.
+The repository includes the .NET 10 solution, domain model, validated booking workflows, EF Core persistence mappings, ASP.NET Core Identity registration and login, JWT bearer authentication, role-based authorization, hotel and room management endpoints, booking history and lifecycle endpoints, repository implementations, and PostgreSQL migrations. Hotel, room, booking, and Identity account IDs are database-generated integers. The Angular application remains planned implementation work.
 
-Public registration creates a Customer account only; it never accepts a role from the client. Passwords must be at least 12 characters and include uppercase, lowercase, numeric, and non-alphanumeric characters. Admin, Manager, and Customer roles are initialized at startup. Failed login attempts are rate-limited through Identity lockout settings. Booking creation derives its guest ID from the authenticated JWT, and customers can only read their own bookings; managers and administrators can read any booking. Hotel and room browse/search endpoints are public; creating, updating, or deactivating them requires the Manager or Admin role.
+Public registration creates a Customer account only; it never accepts a role from the client. Passwords must be at least 12 characters and include uppercase, lowercase, numeric, and non-alphanumeric characters. Admin, Manager, and Customer roles are initialized at startup. Failed login attempts are rate-limited through Identity lockout settings. Booking creation derives its guest ID from the authenticated JWT, and customers can only read or search their own bookings; managers and administrators can search across customers and read any booking. Customers may cancel their own Pending or Confirmed bookings only before the UTC check-in date. Managers and administrators may confirm Pending bookings or cancel any active booking. Invalid status transitions and closed cancellation windows return HTTP 409 Conflict. Hotel and room browse/search endpoints are public; creating, updating, or deactivating them requires the Manager or Admin role.
 
-Hotel and room deactivation is a soft-delete operation: it preserves historical records, hides inactive items from public searches, and prevents new bookings. Room search can filter by capacity, type, price, and an optional check-in/check-out window; availability checks exclude overlapping Pending or Confirmed bookings.
+Hotel and room deactivation is a soft-delete operation: it preserves historical records, hides inactive items from public searches, and prevents new bookings. Room search can filter by capacity, type, price, and an optional check-in/check-out window; availability checks exclude overlapping Pending or Confirmed bookings. Booking history and management searches support filtering by guest, room, status, and inclusive check-in date range, with pagination and deterministic sorting.
 
 In the Development environment, API startup idempotently creates a sample hotel, room, and guest if they do not already exist. Their database-generated IDs are printed in the API startup log. The sample guest has no password and cannot sign in; register a customer through `POST /api/auth/register` to test authenticated booking. A Development Manager account is created only when `DevelopmentManagement:Email` and `DevelopmentManagement:Password` are configured in User Secrets. No sample or management accounts are created outside Development.
 
@@ -106,6 +106,21 @@ The Development seeder assigns that account the Manager role. To inspect only th
 ```powershell
 dotnet user-secrets list --project .\backend\StayFlow.API\StayFlow.API.csproj | Select-String '^DevelopmentManagement:'
 ```
+
+## Booking API
+
+All booking endpoints require a bearer token. Customers can view and cancel their own bookings; Managers and Admins can search all bookings, confirm pending bookings, and cancel any active booking.
+
+| Method | Endpoint | Access |
+|---|---|---|
+| `POST` | `/api/bookings` | Customer |
+| `GET` | `/api/bookings/{id}` | Booking owner, Manager, or Admin |
+| `GET` | `/api/bookings/mine` | Customer |
+| `GET` | `/api/bookings` | Manager or Admin |
+| `PATCH` | `/api/bookings/{id}/confirm` | Manager or Admin |
+| `PATCH` | `/api/bookings/{id}/cancel` | Customer owner, Manager, or Admin |
+
+History and management searches accept `page`, `pageSize`, `status`, `roomId`, `checkInFrom`, `checkInTo`, `sortBy` (`CheckIn`, `CheckOut`, or `Status`), and `descending`. The management search additionally accepts `guestId`; customer history always scopes results to the authenticated user, regardless of query parameters. The date range is inclusive. Customers can cancel before the UTC check-in date; an expired cancellation window or invalid status transition returns `409 Conflict`.
 
 Restore the repository-local EF tool and apply the migration:
 

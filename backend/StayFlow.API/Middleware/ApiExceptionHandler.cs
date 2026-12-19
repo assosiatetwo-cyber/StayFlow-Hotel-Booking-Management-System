@@ -19,6 +19,12 @@ internal sealed class ApiExceptionHandler(
             ValidationException =>
                 (StatusCodes.Status400BadRequest, "Validation failed",
                     "One or more request values are invalid."),
+            BookingCancellationWindowException =>
+                (StatusCodes.Status409Conflict, "Cancellation window has closed",
+                    "Customers may cancel only before the UTC check-in date."),
+            BookingStateException =>
+                (StatusCodes.Status409Conflict, "Booking state conflict",
+                    "The booking cannot transition from its current status."),
             DomainException =>
                 (StatusCodes.Status400BadRequest, "Business rule violation",
                     "The request violates a business rule."),

@@ -150,7 +150,6 @@ Content-Type: application/json
 
 @accessToken = {{loginCustomer.response.body.$.accessToken}}
 @roomId = 1
-@bookingId = 1
 
 ### Get the authenticated account
 GET {{StayFlowApiHostAddress}}/api/auth/me
@@ -160,6 +159,7 @@ Accept: application/json
 ###
 
 ### Create a booking as the authenticated customer; the guest ID comes from the token
+# @name createBooking
 POST {{StayFlowApiHostAddress}}/api/bookings
 Authorization: Bearer {{accessToken}}
 Content-Type: application/json
@@ -172,10 +172,38 @@ Content-Type: application/json
 
 ###
 
+@bookingId = {{createBooking.response.body.$.id}}
+
+### Get the authenticated customer's paginated booking history
+GET {{StayFlowApiHostAddress}}/api/bookings/mine?page=1&pageSize=10&sortBy=CheckIn&descending=true
+Authorization: Bearer {{accessToken}}
+Accept: application/json
+
+###
+
+### Search bookings across customers (Manager or Admin)
+GET {{StayFlowApiHostAddress}}/api/bookings?status=Pending&page=1&pageSize=10&sortBy=CheckIn
+Authorization: Bearer {{managerToken}}
+Accept: application/json
+
+###
+
 ### Get a booking (replace bookingId with the ID returned by create)
 GET {{StayFlowApiHostAddress}}/api/bookings/{{bookingId}}
 Authorization: Bearer {{accessToken}}
 Accept: application/json
+
+###
+
+### Confirm a pending booking (Manager or Admin)
+PATCH {{StayFlowApiHostAddress}}/api/bookings/{{bookingId}}/confirm
+Authorization: Bearer {{managerToken}}
+
+###
+
+### Cancel an owned booking before its UTC check-in date
+PATCH {{StayFlowApiHostAddress}}/api/bookings/{{bookingId}}/cancel
+Authorization: Bearer {{accessToken}}
 
 ###
 

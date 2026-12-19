@@ -21,11 +21,14 @@ builder.Services
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddScoped<IValidator<CreateBookingRequest>, CreateBookingRequestValidator>();
+builder.Services.AddScoped<IValidator<BookingSearchCriteria>, BookingSearchCriteriaValidator>();
 builder.Services.AddScoped<CreateBookingUseCase>();
 builder.Services.AddScoped<GetBookingByIdUseCase>();
+builder.Services.AddScoped<BookingManagementUseCase>();
 builder.Services.AddScoped<HotelManagementUseCase>();
 builder.Services.AddScoped<RoomManagementUseCase>();
 builder.Services.AddScoped<IValidator<RoomSearchCriteria>, RoomSearchCriteriaValidator>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services
     .AddOptions<JwtTokenOptions>()

@@ -66,7 +66,7 @@ public sealed class Booking
     {
         if (Status != BookingStatus.Pending)
         {
-            throw new DomainException("Only a pending booking can be confirmed.");
+            throw new BookingStateException("Only a pending booking can be confirmed.");
         }
 
         Status = BookingStatus.Confirmed;
@@ -76,7 +76,7 @@ public sealed class Booking
     {
         if (Status == BookingStatus.Cancelled)
         {
-            throw new DomainException("Booking is already cancelled.");
+            throw new BookingStateException("Booking is already cancelled.");
         }
 
         Status = BookingStatus.Cancelled;

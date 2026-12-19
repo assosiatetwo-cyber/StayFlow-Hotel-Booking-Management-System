@@ -152,6 +152,19 @@ public class CreateBookingUseCaseTests
             CancellationToken cancellationToken) =>
             Task.FromResult(Booking?.Id == bookingId ? Booking : null);
 
+        public Task<PagedResult<Booking>> SearchAsync(
+            BookingSearchCriteria criteria,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(new PagedResult<Booking>([], criteria.Page, criteria.PageSize, 0));
+
+        public Task<Booking?> GetForUpdateAsync(
+            int bookingId,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(Booking?.Id == bookingId ? Booking : null);
+
+        public Task SaveChangesAsync(CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
         public Task<bool> TryAddIfAvailableAsync(
             Booking booking,
             CancellationToken cancellationToken)

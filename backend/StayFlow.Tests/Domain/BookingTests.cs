@@ -56,7 +56,16 @@ public class BookingTests
         var booking = CreateBooking();
         booking.Cancel();
 
-        Assert.Throws<DomainException>(booking.Confirm);
+        Assert.Throws<BookingStateException>(booking.Confirm);
+    }
+
+    [Fact]
+    public void Confirm_RejectsAlreadyConfirmedBooking()
+    {
+        var booking = CreateBooking();
+        booking.Confirm();
+
+        Assert.Throws<BookingStateException>(booking.Confirm);
     }
 
     [Fact]
@@ -68,6 +77,15 @@ public class BookingTests
         booking.Cancel();
 
         Assert.Equal(BookingStatus.Cancelled, booking.Status);
+    }
+
+    [Fact]
+    public void Cancel_RejectsAlreadyCancelledBooking()
+    {
+        var booking = CreateBooking();
+        booking.Cancel();
+
+        Assert.Throws<BookingStateException>(booking.Cancel);
     }
 
     private static Booking CreateBooking() =>
